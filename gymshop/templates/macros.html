@@ -1,0 +1,43 @@
+{# Reusable template pieces. #}
+
+{% macro field_error(errors, name) -%}
+    {% if errors.get(name) %}<span class="form-error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro group_class(errors, name) -%}
+    form-group{% if errors.get(name) %} has-error{% endif %}
+{%- endmacro %}
+
+{% macro product_card(product) %}
+    {% set product_url = url_for('products.show', slug=product.slug) %}
+    <article class="product-card">
+        <div class="product-card__badges">
+            {% if not product.is_in_stock %}
+                <span class="badge badge--danger">Stoc epuizat</span>
+            {% elif product.is_low_stock %}
+                <span class="badge badge--warning">Ultimele bucăți</span>
+            {% endif %}
+        </div>
+        <a class="product-card__image" href="{{ product_url }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" width="400" height="400" loading="lazy">
+        </a>
+        <div class="product-card__body">
+            <span class="product-card__brand">{{ product.brand.name }}</span>
+            <h3 class="product-card__title"><a href="{{ product_url }}">{{ product.name }}</a></h3>
+            <div class="product-card__footer">
+                <span class="price">{{ product.formatted_price }}</span>
+                {% if product.is_in_stock %}
+                    <form method="post" action="{{ url_for('cart.add') }}">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button class="button button--small" type="submit" aria-label="Adaugă {{ product.name }} în coș">În coș</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endmacro %}
+
+{% macro status_badge(order) -%}
+    <span class="badge badge--status-{{ order.status }}">{{ order.status_label }}</span>
+{%- endmacro %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Administrare produse{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header section-header">
+        <h1>Produse</h1>
+        <a class="button" href="{{ url_for('admin.create_product') }}">+ Adaugă produs</a>
+    </header>
+
+    {% with active = "admin.products" %}{% include "admin/_nav.html" %}{% endwith %}
+
+    <div class="table-wrapper">
+        <table class="table table--responsive">
+            <caption>{{ products | length }} produse în catalog</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Produs</th>
+                    <th scope="col">Categorie</th>
+                    <th scope="col">Brand</th>
+                    <th scope="col" class="numeric">Preț</th>
+                    <th scope="col" class="numeric">Stoc</th>
+                    <th scope="col">Acțiuni</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td data-label="Produs">
+                            <a class="table-product" href="{{ url_for('products.show', slug=product.slug) }}">
+                                <img src="{{ url_for('static', filename=product.image) }}" alt="" width="56" height="56" loading="lazy">
+                                <span>{{ product.name }}</span>
+                            </a>
+                        </td>
+                        <td data-label="Categorie">{{ product.category.name }}</td>
+                        <td data-label="Brand">{{ product.brand.name }}</td>
+                        <td data-label="Preț" class="numeric">{{ product.formatted_price }}</td>
+                        <td data-label="Stoc" class="numeric">
+                            {% if not product.is_in_stock %}<span class="badge badge--danger">0</span>
+                            {% elif product.is_low_stock %}<span class="badge badge--warning">{{ product.stock }}</span>
+                            {% else %}{{ product.stock }}{% endif %}
+                        </td>
+                        <td data-label="Acțiuni">
+                            <div class="table-actions">
+                                <a class="button button--small button--outline" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Editează</a>
+                                <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}"
+                                      data-confirm="Sigur vrei să ștergi produsul „{{ product.name }}”?">
+                                    <button class="button button--small button--danger" type="submit">Șterge</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

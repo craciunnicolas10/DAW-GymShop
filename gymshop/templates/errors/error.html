@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Eroare {{ status_code }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+
+{% block content %}
+<section class="container section error-page">
+    <p class="error-code">{{ status_code }}</p>
+    <h1>
+        {% if status_code == 404 %}Pagina nu a fost găsită
+        {% elif status_code == 403 %}Acces interzis
+        {% else %}Ceva nu a mers bine{% endif %}
+    </h1>
+    <p>{{ message }}</p>
+    <a class="button" href="{{ url_for('main.home') }}">Înapoi la pagina principală</a>
+</section>
+{% endblock %}

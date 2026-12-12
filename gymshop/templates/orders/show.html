@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+
+{% block title %}Comanda #{{ order.id }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <ol class="breadcrumbs">
+            <li><a href="{{ url_for('orders.index') }}">Comenzile mele</a></li>
+            <li>Comanda #{{ order.id }}</li>
+        </ol>
+        <h1>Comanda #{{ order.id }}</h1>
+        <p>{{ status_badge(order) }} <span class="text-muted">plasată la {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</span></p>
+    </header>
+
+    <div class="two-columns">
+        <div class="table-wrapper">
+            <table class="table table--responsive">
+                <caption>Produse comandate</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Produs</th>
+                        <th scope="col" class="numeric">Preț unitar</th>
+                        <th scope="col" class="numeric">Cantitate</th>
+                        <th scope="col" class="numeric">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                        <tr>
+                            <td data-label="Produs"><a href="{{ url_for('products.show', slug=item.product.slug) }}">{{ item.product.name }}</a></td>
+                            <td data-label="Preț unitar" class="numeric">{{ item.unit_price | price }}</td>
+                            <td data-label="Cantitate" class="numeric">{{ item.quantity }}</td>
+                            <td data-label="Subtotal" class="numeric">{{ item.subtotal | price }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3">Total</td><td class="numeric">{{ order.total | price }}</td></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <aside class="summary-box" aria-label="Livrare și plată">
+            <h2>Livrare și plată</h2>
+            <p><strong>Client:</strong> {{ order.user.full_name }}</p>
+            <p><strong>Adresă:</strong> {{ order.shipping_address }}</p>
+            <p><strong>Telefon:</strong> {{ order.phone }}</p>
+            <p><strong>Plată:</strong> {{ order.payment_label }}</p>
+            {% if order.awaits_card_payment and card_enabled and order.belongs_to(current_user) %}
+                <form method="post" action="{{ url_for('orders.pay', order_id=order.id) }}">
+                    <button class="button button--block" type="submit">Plătește acum cu cardul</button>
+                </form>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

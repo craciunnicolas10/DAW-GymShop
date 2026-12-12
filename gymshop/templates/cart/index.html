@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Coșul meu{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <h1>Coșul meu</h1>
+    </header>
+
+    {% if not lines %}
+        <div class="empty-state">
+            <p>Coșul tău este gol.</p>
+            <a class="button" href="{{ url_for('products.index') }}">Descoperă produsele</a>
+        </div>
+    {% else %}
+        <div class="two-columns">
+            <div class="table-wrapper">
+                <table class="table table--responsive cart-table">
+                    <caption>Produsele din coș</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Produs</th>
+                            <th scope="col" class="numeric">Preț</th>
+                            <th scope="col">Cantitate</th>
+                            <th scope="col" class="numeric">Subtotal</th>
+                            <th scope="col"><span class="visually-hidden">Acțiuni</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in lines %}
+                            {% set product = line.product %}
+                            <tr>
+                                <td data-label="Produs">
+                                    <a class="table-product" href="{{ url_for('products.show', slug=product.slug) }}">
+                                        <img src="{{ url_for('static', filename=product.image) }}" alt="" width="56" height="56">
+                                        <span>{{ product.name }}</span>
+                                    </a>
+                                </td>
+                                <td data-label="Preț" class="numeric">{{ product.formatted_price }}</td>
+                                <td data-label="Cantitate">
+                                    <form class="quantity-form" method="post" action="{{ url_for('cart.update') }}">
+                                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                                        <label class="visually-hidden" for="quantity-{{ product.id }}">Cantitate</label>
+                                        <input type="number" id="quantity-{{ product.id }}" name="quantity" value="{{ line.quantity }}"
+                                               min="0" max="{{ [product.stock, 20] | min }}">
+                                        <button class="button button--small button--outline" type="submit">Actualizează</button>
+                                    </form>
+                                </td>
+                                <td data-label="Subtotal" class="numeric">{{ line.subtotal | price }}</td>
+                                <td>
+                                    <form method="post" action="{{ url_for('cart.remove') }}">
+                                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                                        <button class="button button--small button--danger" type="submit">Elimină</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="summary-box" aria-label="Sumar comandă">
+                <h2>Sumar</h2>
+                <div class="summary-row"><span>Produse</span><span>{{ total | price }}</span></div>
+                <div class="summary-row"><span>Livrare</span><span>Gratuită</span></div>
+                <div class="summary-row summary-row--total"><span>Total</span><span>{{ total | price }}</span></div>
+                <a class="button button--block" href="{{ url_for('orders.checkout') }}">Finalizează comanda</a>
+                <p class="form-footer"><a href="{{ url_for('products.index') }}">Continuă cumpărăturile</a></p>
+            </aside>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

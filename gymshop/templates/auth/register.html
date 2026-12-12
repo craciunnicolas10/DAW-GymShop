@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import field_error, group_class %}
+
+{% block title %}Cont nou{% endblock %}
+{% block description %}Creează un cont gratuit GymShop și comandă suplimentele preferate.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+{% set fields = [
+    ("full_name", "Nume complet", "text", "name"),
+    ("email", "Email", "email", "email"),
+    ("password", "Parolă", "password", "new-password"),
+    ("password_confirmation", "Confirmă parola", "password", "new-password"),
+] %}
+<section class="container section">
+    <div class="form-card">
+        <h1>Cont nou</h1>
+        <p class="text-muted">Creează un cont gratuit pentru a comanda suplimentele preferate.</p>
+
+        <form method="post" novalidate>
+            {% for name, label, type, autocomplete in fields %}
+                <div class="{{ group_class(errors, name) }}">
+                    <label for="{{ name }}">{{ label }}</label>
+                    <input type="{{ type }}" id="{{ name }}" name="{{ name }}" autocomplete="{{ autocomplete }}" required
+                           value="{{ '' if type == 'password' else form.get(name, '') }}">
+                    {% if name == "password" %}
+                        <span class="form-hint">Minimum 8 caractere, cel puțin o literă și o cifră.</span>
+                    {% endif %}
+                    {{ field_error(errors, name) }}
+                </div>
+            {% endfor %}
+
+            <button class="button button--block" type="submit">Creează contul</button>
+        </form>
+
+        <p class="form-footer">Ai deja cont? <a href="{{ url_for('auth.login') }}">Autentifică-te</a></p>
+    </div>
+</section>
+{% endblock %}
