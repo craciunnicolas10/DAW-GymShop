@@ -9,7 +9,9 @@ from flask import current_app, request
 from flask_login import current_user
 
 from .exceptions import ForbiddenError, ValidationError
+from .security import client_ip
 from .services.activity_logger import WARNING, ActivityLogger
+from .services.image_sanitizer import ImageSanitizer, UnsafeImageError
 
 ROMANIAN_LETTERS = str.maketrans("ăâîșşțţĂÂÎȘŞȚŢ", "aaissttAAISSTT")
 
@@ -24,7 +26,7 @@ def log_activity(action, level="INFO", **details):
     """Write a user action in the activity log, together with the user and the IP address."""
     user = f"{current_user.email} (#{current_user.id})" if current_user.is_authenticated else "guest"
     ActivityLogger(current_app.config["ACTIVITY_LOG_FILE"]).log(
-        action, user=user, ip=request.remote_addr or "-", details=details, level=level
+        action, user=user, ip=client_ip(), details=details, level=level
     )
 
 
@@ -49,16 +51,28 @@ def is_safe_redirect(target):
 
 
 def save_product_image(file):
-    """Save an uploaded product image under a random name and return its path inside /static."""
+    """Check, clean and save an uploaded product image; return its path inside /static.
+
+    1. the extension must be allowed (jpg, jpeg, png, webp); the 12 MB limit is set in config.py;
+    2. the content must be a real image without hidden data (see services/image_sanitizer.py);
+    3. the cleaned image is saved as .webp under a random name, so the original name is never used.
+    """
     extension = Path(file.filename or "").suffix.lower().lstrip(".")
     allowed = current_app.config["ALLOWED_IMAGE_EXTENSIONS"]
     if extension not in allowed:
+        log_activity("UPLOAD_REJECTED", level=WARNING, file=file.filename, reason="extension")
         raise ValidationError({"image": "Sunt acceptate doar imagini: " + ", ".join(sorted(allowed)) + "."})
+
+    try:
+        clean_data = ImageSanitizer().clean(file.read())
+    except UnsafeImageError as error:
+        log_activity("UPLOAD_REJECTED", level=WARNING, file=file.filename, reason=str(error))
+        raise ValidationError({"image": str(error)}) from error
 
     folder = Path(current_app.config["UPLOAD_FOLDER"])
     folder.mkdir(parents=True, exist_ok=True)
-    file_name = f"{secrets.token_hex(16)}.{extension}"
-    file.save(folder / file_name)
+    file_name = f"{secrets.token_hex(16)}.webp"
+    (folder / file_name).write_bytes(clean_data)
     return f"uploads/products/{file_name}"
 
 
