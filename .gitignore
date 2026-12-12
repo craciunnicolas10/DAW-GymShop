@@ -2,21 +2,22 @@
 *.pdf
 Barem*
 
-# Dependencies
-/vendor/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
 
-# Local configuration (contains credentials)
-/config/config.local.php
+# Local configuration and secrets
+.env
 
-# Runtime files
-/storage/logs/*.log
-/public/uploads/*
-!/public/uploads/.gitkeep
-!/public/uploads/.htaccess
+# Runtime data
+instance/
+logs/*.log
+gymshop/static/uploads/products/
 
-# Tooling
-.phpunit.result.cache
-.phpunit.cache/
+# Editors / OS
 .idea/
 .vscode/
 .DS_Store
