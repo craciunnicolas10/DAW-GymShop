@@ -1,90 +1,125 @@
 # GymShop
 
-Online store for gym supplements (creatine, protein, pre-workout, amino acids, vitamins), built with plain PHP 8 and MySQL using an MVC + Repository architecture, without a framework.
+GymShop is an online store for gym supplements: creatine, protein, pre-workout, amino acids and vitamins. It is built with **Python + Flask**. The code uses an MVC + Repository architecture and is kept as simple as possible.
 
 ## Features
 
-- Product catalog with categories, search, sorting and product details pages
+- Product catalog with categories, search, sorting and a details page for each product
 - Image carousel on the home page and CSS animations
-- User registration and login (passwords hashed with `password_hash`)
+- Registration and login, with passwords stored as hashes
 - Role based authorization: `customer` and `admin`
 - Shopping cart stored in the session, checkout and order history
-- Admin panel: product CRUD with image upload, order status management, dashboard
-- Activity log: user actions are written to `storage/logs/activity.log` and can be read or downloaded from **Admin → Jurnal activitate**
+- Online card payments with **Stripe Checkout** (test mode), or cash on delivery
+- Admin area with:
+  - a dashboard
+  - products (add, edit, delete, image upload)
+  - order statuses
+  - the activity log
+- Activity log: user actions are written to `logs/activity.log`. You can read, filter and download it from **Admin → Jurnal activitate**.
+- SEO:
+  - title, description, canonical and Open Graph tags on every page
+  - JSON-LD data for products
+  - `robots.txt` and `sitemap.xml`
 - Responsive layout for desktop, tablet and phone
-- Unit tests (PHPUnit) and GitHub Actions continuous integration
+- 61 automated tests (pytest) run by GitHub Actions on every push
 
 ## Tech stack
 
-- PHP 8.1+ (custom MVC), PDO with prepared statements
-- MySQL 8 / MariaDB
-- Vanilla JavaScript and CSS (4 stylesheets: `main`, `components`, `animations`, `responsive`)
-- PHPUnit 10, GitHub Actions
+| Part | Technology |
+|------|------------|
+| Backend | Python 3.12+, Flask 3, Flask-Login |
+| Database | SQLite through Flask-SQLAlchemy (any SQL database works via `DATABASE_URL`) |
+| Payments | Stripe Checkout (official `stripe` library) |
+| Frontend | Jinja templates, plain CSS (4 files) and plain JavaScript |
+| Tests / CI | pytest, GitHub Actions |
 
 ## Project structure
 
 ```
-app/
-  Controllers/        HTTP controllers (Admin/ contains the admin area, restricted to admins)
-  Core/               Router, Request, View, Session, Auth, Validator, Database, ErrorHandler
-  Exceptions/         AppException and its subclasses (404, 403, 422, 500)
-  Interfaces/         RepositoryInterface, LoggerInterface
-  Models/             Model (abstract) and the entities: Product, Category, Brand, User, Order, OrderItem
-  Repositories/       BaseRepository (abstract) and one repository per table
-  Services/           Cart, FileLogger, ImageUploader
-  Views/              PHP templates (layouts, partials, pages)
-  bootstrap.php       autoloader, configuration, session
-  routes.php          URL => controller action
-config/               configuration (config.local.php is ignored by git)
-database/             schema.sql (3NF) and seed.sql (demo data)
-public/               web root: index.php (front controller), assets, uploads
-storage/logs/         activity log
-tests/Unit/           PHPUnit tests
+gymshop/
+  __init__.py          create_app(): configuration, controllers, error pages, `flask init-db` command
+  config.py            settings (read from .env)
+  extensions.py        database and login manager
+  exceptions.py        AppError and its subclasses (404, 403, 422, 502)
+  models.py            BaseModel and the tables: Role, User, Category, Brand, Product, Order, OrderItem
+  repositories.py      RepositoryInterface, BaseRepository and one repository per table
+  validators.py        FormValidator (form checks)
+  helpers.py           slugify, log_activity, admin_required, image upload
+  seed.py              demo data
+  services/
+    cart.py            Cart (shopping cart in the session)
+    activity_logger.py ActivityLogger (writes and reads the log file)
+    payment.py         PaymentGateway interface and StripePaymentGateway
+  controllers/         one Blueprint per area: main, products, auth, cart, orders, admin
+  templates/           Jinja pages (views)
+  static/              css, js, images, uploads
+tests/                 pytest tests
+run.py                 entry point (exports `app`)
 ```
 
-## Database
+How a request flows: **URL → controller (Blueprint) → repository → model / database → template (view)**.
 
-The schema is in third normal form: `roles`, `users`, `categories`, `brands`, `products`, `orders`, `order_items`.
-Order totals are not stored; they are calculated from `order_items`.
+## Database (3NF)
 
-## Running locally (XAMPP)
+`roles 1-N users 1-N orders 1-N order_items N-1 products N-1 categories`. Products also have an N-1 link to `brands`.
 
-1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.1 or newer and start **Apache** and **MySQL**.
-2. Copy the project into `C:\xampp\htdocs\gymshop`.
-3. In phpMyAdmin create a database named `gymshop` (collation `utf8mb4_unicode_ci`), then import `database/schema.sql` and `database/seed.sql`.
-4. Copy `config/config.example.php` to `config/config.local.php` and adjust the database credentials if needed.
-5. Open `http://localhost/gymshop/`.
+- Every table has one primary key.
+- No column depends on another non-key column. For example, the brand country lives in `brands`, not in `products`.
+- `order_items` stores the price at the time of the order, so later price changes do not alter old orders.
 
-Demo accounts created by the seed file:
-
-| Role     | Email               | Password   |
-|----------|---------------------|------------|
-| Admin    | admin@gymshop.test  | Admin123!  |
-| Customer | client@gymshop.test | Client123! |
-
-## Running the tests
+## Running locally
 
 ```bash
-composer install
-composer test
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements-dev.txt
+copy .env.example .env          # then edit the values (Linux/macOS: cp)
+flask --app run init-db         # creates instance/gymshop.db with demo data
+flask --app run run --debug     # http://127.0.0.1:5000
 ```
 
-## Continuous integration
+Demo accounts:
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@gymshop.test | Admin123! |
+| Customer | client@gymshop.test | Client123! |
 
-1. PHP syntax check and the PHPUnit test suite on PHP 8.1 and 8.3.
-2. Imports the database into a MySQL 8 container, starts the application and runs `.github/scripts/smokeTest.sh`,
-   which opens the main pages, simulates a customer order and an admin session, and checks the activity log.
+### Stripe payments (test mode)
 
-## Deployment (free PHP + MySQL hosting, e.g. InfinityFree)
+1. Create a free account at https://dashboard.stripe.com and stay in **Test mode**.
+2. Copy the secret key (`sk_test_...`) into `.env` as `STRIPE_SECRET_KEY`.
+3. At checkout, choose **Card online** and pay with test card `4242 4242 4242 4242`, any future date and any CVC.
 
-1. Create a hosting account and a MySQL database in the control panel.
-2. Import `database/schema.sql` and `database/seed.sql` with the host's phpMyAdmin.
-3. In the GitHub repository go to **Settings → Secrets and variables → Actions** and add:
-   - secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-   - variable: `DEPLOY_ENABLED` = `true` (optional: `FTP_SERVER_DIR`, default `/htdocs/`)
-4. Every push to `main` that passes CI is uploaded automatically by `.github/workflows/deploy.yml`
-   (it can also be started manually from the **Actions** tab).
+If `STRIPE_SECRET_KEY` is empty, only cash on delivery is offered.
 
-The root `.htaccess` forwards every request to `public/` and blocks access to the application code, configuration, database scripts and logs.
+## Tests
+
+```bash
+python -m pytest -v
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) has two jobs:
+
+- **tests:** runs every test on Python 3.12 and 3.13.
+- **smoke-test:** creates a real database, starts the site and checks that the main pages answer.
+
+## Deployment (PythonAnywhere, free)
+
+1. Create an account at https://www.pythonanywhere.com and open a **Bash console**.
+2. `git clone https://github.com/craciunnicolas10/DAW-GymShop.git && cd DAW-GymShop`
+3. `python3.13 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+4. Create `.env` with a long random `SECRET_KEY` and your `STRIPE_SECRET_KEY`.
+5. Run `flask --app run init-db`.
+6. **Web** tab → *Add a new web app* → *Manual configuration* (Python 3.13). Then set:
+   - **Virtualenv**: `/home/<user>/DAW-GymShop/.venv`
+   - **Static files**: URL `/static/` → `/home/<user>/DAW-GymShop/gymshop/static`
+   - **WSGI file**: replace its content with:
+     ```python
+     import sys
+     sys.path.insert(0, "/home/<user>/DAW-GymShop")
+     from run import app as application
+     ```
+7. Press **Reload**. The site is live at `https://<user>.pythonanywhere.com`.
+
+To update the site later, run `git pull` in the console and press **Reload**.
