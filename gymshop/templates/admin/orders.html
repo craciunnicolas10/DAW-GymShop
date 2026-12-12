@@ -34,6 +34,7 @@
                         <td data-label="Total" class="numeric">{{ order.total | price }}</td>
                         <td data-label="Status">
                             <form class="quantity-form" method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+                                {{ csrf_field() }}
                                 <label class="visually-hidden" for="status-{{ order.id }}">Status comanda #{{ order.id }}</label>
                                 <select id="status-{{ order.id }}" name="status">
                                     {% for status, label in statuses.items() %}

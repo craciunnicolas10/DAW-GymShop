@@ -66,6 +66,7 @@
                     {% endif %}
                     <a class="nav-button" href="{{ url_for('orders.index') }}">Comenzile mele</a>
                     <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+                        {{ csrf_field() }}
                         <button class="nav-button nav-button--ghost" type="submit">Ieșire ({{ current_user.full_name }})</button>
                     </form>
                 {% else %}

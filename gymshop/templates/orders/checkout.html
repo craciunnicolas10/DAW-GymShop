@@ -16,6 +16,7 @@
 
     <div class="two-columns">
         <form class="content-card" method="post" novalidate>
+            {{ csrf_field() }}
             <h2>Date de livrare</h2>
 
             <div class="{{ group_class(errors, 'shipping_address') }}">

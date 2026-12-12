@@ -51,6 +51,7 @@
             <p><strong>Plată:</strong> {{ order.payment_label }}</p>
             {% if order.awaits_card_payment and card_enabled and order.belongs_to(current_user) %}
                 <form method="post" action="{{ url_for('orders.pay', order_id=order.id) }}">
+                    {{ csrf_field() }}
                     <button class="button button--block" type="submit">Plătește acum cu cardul</button>
                 </form>
             {% endif %}

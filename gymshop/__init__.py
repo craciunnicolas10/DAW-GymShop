@@ -10,11 +10,13 @@ import click
 from flask import Flask, render_template, request
 from flask_login import current_user
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import Config
 from .exceptions import AppError
 from .extensions import db, login_manager
 from .models import User, format_price
+from .security import client_ip, register_security
 from .services.activity_logger import ERROR, WARNING, ActivityLogger
 from .services.cart import get_cart
 from .services.payment import StripePaymentGateway
@@ -25,14 +27,16 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)  # folder of the SQLite database
 
+    if app.config["BEHIND_PROXY"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # build https:// links behind the proxy
+
     db.init_app(app)
     login_manager.init_app(app)
 
     secret_key = app.config["STRIPE_SECRET_KEY"]
-    app.extensions["payment_gateway"] = (
-        StripePaymentGateway(secret_key, app.config["CURRENCY"]) if secret_key else None
-    )
+    app.extensions["payment_gateway"] = StripePaymentGateway(secret_key, app.config["CURRENCY"]) if secret_key else None
 
+    register_security(app)
     register_controllers(app)
     register_template_helpers(app)
     register_error_handlers(app)
@@ -73,7 +77,7 @@ def register_error_handlers(app):
         ActivityLogger(app.config["ACTIVITY_LOG_FILE"]).log(
             f"HTTP_{status_code}",
             user=user,
-            ip=request.remote_addr or "-",
+            ip=client_ip(),
             details={"method": request.method, "path": request.path, **(details or {})},
             level=ERROR if status_code >= 500 else WARNING,
         )
@@ -93,6 +97,7 @@ def register_error_handlers(app):
             404: "Pagina căutată nu există.",
             405: "Metoda folosită nu este permisă pentru această pagină.",
             413: "Fișierul trimis este prea mare (maximum 12 MB).",
+            429: "Prea multe cereri. Te rugăm să aștepți un minut.",
         }
         return render_error(error.code, messages.get(error.code, error.description))
 

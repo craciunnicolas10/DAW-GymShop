@@ -47,6 +47,7 @@
                                 <a class="button button--small button--outline" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Editează</a>
                                 <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}"
                                       data-confirm="Sigur vrei să ștergi produsul „{{ product.name }}”?">
+                                    {{ csrf_field() }}
                                     <button class="button button--small button--danger" type="submit">Șterge</button>
                                 </form>
                             </div>

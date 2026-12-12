@@ -12,6 +12,7 @@
         <p class="text-muted">Intră în cont pentru a plasa comenzi și a vedea istoricul lor.</p>
 
         <form method="post" novalidate>
+            {{ csrf_field() }}
             <div class="{{ group_class(errors, 'email') }}">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" required>
@@ -23,6 +24,15 @@
                 <input type="password" id="password" name="password" autocomplete="current-password" required>
                 {{ field_error(errors, 'password') }}
             </div>
+            {% if captcha_image %}
+                <div class="{{ group_class(errors, 'captcha') }}">
+                    <label for="captcha">Scrie caracterele din imagine</label>
+                    <img class="captcha-image" src="{{ captcha_image }}" alt="Cod CAPTCHA: caractere distorsionate" width="180" height="64">
+                    <input type="text" id="captcha" name="captcha" autocomplete="off" autocapitalize="characters" maxlength="5" required>
+                    <span class="form-hint">Nu se ține cont de litere mari sau mici. Altă imagine: reîncarcă pagina.</span>
+                    {{ field_error(errors, 'captcha') }}
+                </div>
+            {% endif %}
 
             <button class="button button--block" type="submit">Intră în cont</button>
         </form>
