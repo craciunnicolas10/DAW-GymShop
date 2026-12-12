@@ -33,6 +33,7 @@ def dashboard():
 
 # ---------- Products ----------
 
+
 @admin.route("/products")
 @admin_required
 def products():
@@ -117,13 +118,20 @@ def validate_product(form, product_id=None):
 
     validator = (
         FormValidator(form)
-        .required("name", "Nume").min_length("name", "Nume", 3).max_length("name", "Nume", 150)
-        .required("category_id", "Categorie").choice("category_id", "Categorie", category_ids)
-        .required("brand_id", "Brand").choice("brand_id", "Brand", brand_ids)
-        .required("description", "Descriere").min_length("description", "Descriere", 20)
+        .required("name", "Nume")
+        .min_length("name", "Nume", 3)
+        .max_length("name", "Nume", 150)
+        .required("category_id", "Categorie")
+        .choice("category_id", "Categorie", category_ids)
+        .required("brand_id", "Brand")
+        .choice("brand_id", "Brand", brand_ids)
+        .required("description", "Descriere")
+        .min_length("description", "Descriere", 20)
         .max_length("description", "Descriere", 5000)
-        .required("price", "Preț").number("price", "Preț", 0.01)
-        .required("stock", "Stoc").integer("stock", "Stoc", 0, 100_000)
+        .required("price", "Preț")
+        .number("price", "Preț", 0.01)
+        .required("stock", "Stoc")
+        .integer("stock", "Stoc", 0, 100_000)
         .integer("weight_grams", "Gramaj", 1, 100_000)
         .integer("servings", "Porții", 1, 10_000)
     )
@@ -181,6 +189,7 @@ def render_product_form(product, form, errors=None, status=200):
 
 # ---------- Orders ----------
 
+
 @admin.route("/orders")
 @admin_required
 def orders():
@@ -206,6 +215,7 @@ def update_order_status(order_id):
 
 
 # ---------- Activity log ----------
+
 
 @admin.route("/logs")
 @admin_required

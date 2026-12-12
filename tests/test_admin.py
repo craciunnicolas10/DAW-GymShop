@@ -17,7 +17,14 @@ NEW_PRODUCT = {
 
 def test_admin_pages_open(client, login):
     login("admin@gymshop.test", "Admin123!")
-    for path in ["/admin/", "/admin/products", "/admin/products/new", "/admin/products/1/edit", "/admin/orders", "/admin/logs"]:
+    for path in [
+        "/admin/",
+        "/admin/products",
+        "/admin/products/new",
+        "/admin/products/1/edit",
+        "/admin/orders",
+        "/admin/logs",
+    ]:
         assert client.get(path).status_code == 200, path
 
 

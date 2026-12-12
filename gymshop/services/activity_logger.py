@@ -46,7 +46,7 @@ class ActivityLogger:
             parts = line.split(SEPARATOR, len(COLUMNS) - 1)
             if len(parts) != len(COLUMNS):
                 continue
-            entry = dict(zip(COLUMNS, parts))
+            entry = dict(zip(COLUMNS, parts, strict=True))
             if level and entry["level"] != level.upper():
                 continue
             if search and search.lower() not in line.lower():

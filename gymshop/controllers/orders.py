@@ -153,4 +153,6 @@ def index():
 @orders.route("/orders/<int:order_id>")
 @login_required
 def show(order_id):
-    return render_template("orders/show.html", order=find_own_order(order_id), card_enabled=payment_gateway() is not None)
+    return render_template(
+        "orders/show.html", order=find_own_order(order_id), card_enabled=payment_gateway() is not None
+    )

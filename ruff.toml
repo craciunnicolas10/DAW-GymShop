@@ -1,0 +1,14 @@
+# Ruff checks the code style (PEP 8) and the naming conventions:
+#   classes -> PascalCase, functions and variables -> snake_case, constants -> UPPER_CASE.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = [
+    "E", "W",  # pycodestyle: PEP 8 formatting
+    "F",       # pyflakes: unused imports and variables, undefined names
+    "N",       # pep8-naming: naming conventions
+    "I",       # isort: sorted imports
+    "B",       # bugbear: common bugs
+    "UP",      # pyupgrade: modern Python syntax
+]

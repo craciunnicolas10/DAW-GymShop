@@ -29,8 +29,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
-      - name: Check that every file compiles
-        run: python -m compileall -q gymshop tests run.py
+      - name: Check code style and naming conventions (Ruff, PEP 8)
+        run: |
+          ruff check .
+          ruff format --check .
 
       - name: Run unit and functional tests
         run: python -m pytest -v

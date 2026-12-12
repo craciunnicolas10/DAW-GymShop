@@ -102,6 +102,11 @@ def test_customers_can_not_open_admin_pages(client, login, read_log):
 def test_customer_can_not_see_other_customers_orders(client):
     client.post(
         "/register",
-        data={"full_name": "Alt Client", "email": "alt@gymshop.test", "password": "Parola123", "password_confirmation": "Parola123"},
+        data={
+            "full_name": "Alt Client",
+            "email": "alt@gymshop.test",
+            "password": "Parola123",
+            "password_confirmation": "Parola123",
+        },
     )
     assert client.get("/orders/1").status_code == 403

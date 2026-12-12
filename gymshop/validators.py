@@ -1,6 +1,6 @@
 """Form validation with chainable rules.
 
-    FormValidator(request.form).required("email", "Email").email("email", "Email").validate()
+FormValidator(request.form).required("email", "Email").email("email", "Email").validate()
 """
 
 import re

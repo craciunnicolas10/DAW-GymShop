@@ -42,7 +42,8 @@ def test_create_checkout_sends_amounts_in_bani(monkeypatch, order):
 
 def test_is_paid_checks_the_payment_status(monkeypatch):
     monkeypatch.setattr(
-        stripe.checkout.Session, "retrieve",
+        stripe.checkout.Session,
+        "retrieve",
         lambda session_id, api_key: SimpleNamespace(payment_status="paid" if session_id == "cs_paid" else "unpaid"),
     )
     gateway = StripePaymentGateway("sk_test")
