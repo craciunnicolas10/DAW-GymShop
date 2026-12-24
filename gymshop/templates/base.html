@@ -3,10 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {# Child pages fill the "title" block; it is only read here, the full <title> is built below. #}
-    {% if false %}{% block title %}{% endblock %}{% endif %}
-    {% set page_title = self.title() | trim %}
-    <title>{% if page_title %}{{ page_title }} | GymShop{% else %}GymShop - Suplimente pentru sală: creatină, proteine, pre-workout{% endif %}</title>
+    <title>{% block title %}Suplimente pentru sală{% endblock %} | GymShop</title>
     <meta name="description" content="{% block description %}Magazin online de suplimente pentru sală: creatină, proteine, pre-workout, aminoacizi și vitamine, cu livrare rapidă în toată România.{% endblock %}">
     <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     <link rel="canonical" href="{% block canonical %}{{ request.base_url }}{% endblock %}">
@@ -14,7 +11,7 @@
 
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:site_name" content="GymShop">
-    <meta property="og:title" content="{{ page_title or 'GymShop - Suplimente pentru sală' }}">
+    <meta property="og:title" content="{{ self.title() }} | GymShop">
     <meta property="og:description" content="{{ self.description() | trim }}">
     <meta property="og:url" content="{{ request.base_url }}">
     <meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='images/banners/banner-creatine.svg', _external=True) }}{% endblock %}">

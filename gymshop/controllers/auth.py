@@ -30,6 +30,27 @@ def check_captcha(validator):
         validator.errors["captcha"] = "Codul din imagine nu este corect. Încearcă din nou."
 
 
+def validate_registration(form):
+    validator = (
+        FormValidator(form)
+        .required("full_name", "Nume complet")
+        .min_length("full_name", "Nume complet", 3)
+        .max_length("full_name", "Nume complet", 100)
+        .required("email", "Email")
+        .email("email", "Email")
+        .max_length("email", "Email", 150)
+        .required("password", "Parolă")
+        .min_length("password", "Parolă", 8)
+        .pattern("password", r"(?=.*[A-Za-z])(?=.*\d).+", "Parola trebuie să conțină cel puțin o literă și o cifră.")
+        .required("password_confirmation", "Confirmare parolă")
+        .matches("password_confirmation", "password", "Confirmarea parolei")
+    )
+    if validator.is_valid() and UserRepository().email_exists(form["email"]):
+        validator.errors["email"] = "Există deja un cont cu această adresă de email."
+    check_captcha(validator)
+    validator.validate()
+
+
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -73,32 +94,12 @@ def register():
         return render_form("auth/register.html")
 
     form = request.form
-    repository = UserRepository()
     try:
-        validator = (
-            FormValidator(form)
-            .required("full_name", "Nume complet")
-            .min_length("full_name", "Nume complet", 3)
-            .max_length("full_name", "Nume complet", 100)
-            .required("email", "Email")
-            .email("email", "Email")
-            .max_length("email", "Email", 150)
-            .required("password", "Parolă")
-            .min_length("password", "Parolă", 8)
-            .pattern(
-                "password", r"(?=.*[A-Za-z])(?=.*\d).+", "Parola trebuie să conțină cel puțin o literă și o cifră."
-            )
-            .required("password_confirmation", "Confirmare parolă")
-            .matches("password_confirmation", "password", "Confirmarea parolei")
-        )
-        if validator.is_valid() and repository.email_exists(form["email"]):
-            validator.errors["email"] = "Există deja un cont cu această adresă de email."
-        check_captcha(validator)
-        validator.validate()
+        validate_registration(form)
     except ValidationError as error:
         return render_form("auth/register.html", error.errors, form, 422)
 
-    user = repository.create_customer(form["full_name"].strip(), form["email"], form["password"])
+    user = UserRepository().create_customer(form["full_name"].strip(), form["email"], form["password"])
     login_user(user)
     log_activity("REGISTER", user_id=user.id)
     flash("Contul a fost creat. Bine ai venit în comunitatea GymShop!", "success")

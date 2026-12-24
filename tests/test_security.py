@@ -192,10 +192,11 @@ def test_captcha_answer_is_hashed_and_checked_only_once(monkeypatch):
     monkeypatch.setattr(captcha, "generate_text", lambda: "AB3CD")
     session = {}
     captcha.new_challenge(session, "secret-key")
+    old_cookie = dict(session)
     assert "AB3CD" not in str(session)
 
     assert captcha.check_answer(session, "secret-key", "ab3cd")
-    assert not captcha.check_answer(session, "secret-key", "ab3cd")  # the same answer can not be used again
+    assert not captcha.check_answer(old_cookie, "secret-key", "ab3cd")  # an old cookie can not be used again
 
 
 def test_expired_captcha_is_rejected(monkeypatch):

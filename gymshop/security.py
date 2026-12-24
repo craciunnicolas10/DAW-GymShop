@@ -10,10 +10,11 @@ import secrets
 import time
 from collections import deque
 
-from flask import current_app, request, session
+from flask import request, session
 from markupsafe import Markup
 
 from .exceptions import AppError, NotFoundError
+from .helpers import client_ip, log_activity
 from .services.activity_logger import WARNING
 
 CSRF_SESSION_KEY = "csrf_token"
@@ -78,22 +79,13 @@ class RateLimiter:
         recent.append(now)
         return True
 
-    def reset(self):
-        self.requests.clear()
-
-
-def client_ip():
-    """The visitor's IP. Behind the hosting proxy (PythonAnywhere) the real IP is sent in X-Real-IP."""
-    if current_app.config["BEHIND_PROXY"]:
-        return request.headers.get("X-Real-IP") or request.remote_addr or "-"
-    return request.remote_addr or "-"
-
 
 def is_blocked_path(path):
-    segments = [segment for segment in path.lower().split("/") if segment]
-    return any(segment.startswith(".") or segment.endswith(BLOCKED_EXTENSIONS) for segment in segments) or bool(
-        segments and segments[0] in BLOCKED_FOLDERS
-    )
+    """True for hidden files, source code, databases, logs and private folders."""
+    segments = path.lower().strip("/").split("/")
+    if segments[0] in BLOCKED_FOLDERS:
+        return True
+    return any(segment.startswith(".") or segment.endswith(BLOCKED_EXTENSIONS) for segment in segments)
 
 
 def get_csrf_token():
@@ -117,8 +109,6 @@ def check_csrf_token():
 
 
 def register_security(app):
-    from .helpers import log_activity  # imported here to avoid a circular import
-
     rate_limiter = RateLimiter(app.config["RATE_LIMIT_PER_MINUTE"])
     app.extensions["rate_limiter"] = rate_limiter
 

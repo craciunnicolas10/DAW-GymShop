@@ -34,6 +34,12 @@ def test_integer_rule_checks_range_and_format():
     assert list(validator.errors) == ["a", "b"]
 
 
+def test_number_rule_rejects_values_that_are_not_real_prices():
+    for value in ("nan", "inf", "-5", "abc"):
+        assert not FormValidator({"price": value}).number("price", "Preț", 0.01).is_valid()
+    assert FormValidator({"price": "49.90"}).number("price", "Preț", 0.01).is_valid()
+
+
 def test_validate_raises_exception_with_errors():
     with pytest.raises(ValidationError) as error:
         FormValidator({"price": "-5"}).number("price", "Preț", 0.01).validate()
@@ -49,4 +55,6 @@ def test_slugify_removes_romanian_letters_and_symbols():
 def test_only_local_redirects_are_safe():
     assert is_safe_redirect("/orders")
     assert not is_safe_redirect("//evil.example.com")
+    assert not is_safe_redirect("/\\evil.example.com")
     assert not is_safe_redirect("https://evil.example.com")
+    assert not is_safe_redirect("")

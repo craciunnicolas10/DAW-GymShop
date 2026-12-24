@@ -9,7 +9,6 @@ from flask import current_app, request
 from flask_login import current_user
 
 from .exceptions import ForbiddenError, ValidationError
-from .security import client_ip
 from .services.activity_logger import WARNING, ActivityLogger
 from .services.image_sanitizer import ImageSanitizer, UnsafeImageError
 
@@ -20,6 +19,13 @@ def slugify(text):
     """'Creatină Monohidrat 300g' -> 'creatina-monohidrat-300g' (used in product URLs)."""
     text = text.translate(ROMANIAN_LETTERS).lower()
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+
+
+def client_ip():
+    """The visitor's IP. Behind the hosting proxy (PythonAnywhere) the real IP is sent in X-Real-IP."""
+    if current_app.config["BEHIND_PROXY"]:
+        return request.headers.get("X-Real-IP") or request.remote_addr or "-"
+    return request.remote_addr or "-"
 
 
 def log_activity(action, level="INFO", **details):
@@ -47,7 +53,8 @@ def admin_required(view):
 
 def is_safe_redirect(target):
     """Only allow redirects to pages of this site (e.g. the ?next= parameter after login)."""
-    return bool(target) and target.startswith("/") and not target.startswith("//")
+    # Browsers read both "//site.com" and "/\\site.com" as links to another site.
+    return target.startswith("/") and not target.startswith(("//", "/\\"))
 
 
 def save_product_image(file):

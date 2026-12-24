@@ -40,20 +40,21 @@ class FormValidator:
             self._add_error(field, f"„{label}” poate avea cel mult {maximum} caractere.")
         return self
 
-    def number(self, field, label, minimum=0):
+    def number(self, field, label, minimum=0, maximum=1_000_000):
         value = self.value(field)
         if not value:
             return self
         try:
-            if float(value) < minimum:
-                raise ValueError
+            is_allowed = minimum <= float(value) <= maximum  # False for "nan" and "inf" too
         except ValueError:
-            self._add_error(field, f"„{label}” trebuie să fie un număr mai mare sau egal cu {minimum}.")
+            is_allowed = False
+        if not is_allowed:
+            self._add_error(field, f"„{label}” trebuie să fie un număr între {minimum} și {maximum}.")
         return self
 
     def integer(self, field, label, minimum=0, maximum=1_000_000):
         value = self.value(field)
-        if value and (not value.isdigit() or not minimum <= int(value) <= maximum):
+        if value and (not value.isdecimal() or not minimum <= int(value) <= maximum):
             self._add_error(field, f"„{label}” trebuie să fie un număr întreg între {minimum} și {maximum}.")
         return self
 

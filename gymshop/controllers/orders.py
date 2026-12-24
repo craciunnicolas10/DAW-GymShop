@@ -24,6 +24,40 @@ def cart_lines():
     return shopping_cart.lines(ProductRepository().get_by_ids(shopping_cart.product_ids()))
 
 
+def allowed_payment_methods():
+    """Card payments are offered only when Stripe is configured."""
+    if payment_gateway() is None:
+        return [Order.PAYMENT_CASH]
+    return [Order.PAYMENT_CARD, Order.PAYMENT_CASH]
+
+
+def validate_checkout(form):
+    (
+        FormValidator(form)
+        .required("shipping_address", "Adresă de livrare")
+        .min_length("shipping_address", "Adresă de livrare", 10)
+        .max_length("shipping_address", "Adresă de livrare", 255)
+        .required("phone", "Telefon")
+        .pattern("phone", r"(\+4)?07\d{8}", "Introdu un număr de telefon mobil valid (ex. 0712345678).")
+        .required("payment_method", "Metodă de plată")
+        .choice("payment_method", "Metodă de plată", allowed_payment_methods())
+        .validate()
+    )
+
+
+def render_checkout(lines, errors=None, form=None, status=200):
+    payment_methods = allowed_payment_methods()
+    page = render_template(
+        "orders/checkout.html",
+        lines=lines,
+        total=Cart.total(lines),
+        errors=errors or {},
+        form=form or {"payment_method": payment_methods[0]},
+        payment_methods=payment_methods,
+    )
+    return page, status
+
+
 def find_own_order(order_id):
     """Authorization: a customer sees only his own orders, the admin sees all of them."""
     order = OrderRepository().get_or_fail(order_id, "Comanda nu există.")
@@ -54,35 +88,12 @@ def checkout():
         flash("Coșul este gol. Adaugă produse înainte de a finaliza comanda.", "info")
         return redirect(url_for("cart.index"))
 
-    card_enabled = payment_gateway() is not None
-    payment_methods = [Order.PAYMENT_CASH] + ([Order.PAYMENT_CARD] if card_enabled else [])
-
-    def show_form(errors=None, form=None, status=200):
-        return render_template(
-            "orders/checkout.html",
-            lines=lines,
-            total=Cart.total(lines),
-            errors=errors or {},
-            form=form or {"payment_method": Order.PAYMENT_CARD if card_enabled else Order.PAYMENT_CASH},
-            payment_methods=payment_methods,
-        ), status
-
     if request.method == "GET":
-        return show_form()
+        return render_checkout(lines)
 
     form = request.form
     try:
-        (
-            FormValidator(form)
-            .required("shipping_address", "Adresă de livrare")
-            .min_length("shipping_address", "Adresă de livrare", 10)
-            .max_length("shipping_address", "Adresă de livrare", 255)
-            .required("phone", "Telefon")
-            .pattern("phone", r"(\+4)?07\d{8}", "Introdu un număr de telefon mobil valid (ex. 0712345678).")
-            .required("payment_method", "Metodă de plată")
-            .choice("payment_method", "Metodă de plată", payment_methods)
-            .validate()
-        )
+        validate_checkout(form)
         order = OrderRepository().create_order(
             current_user, form["shipping_address"].strip(), form["phone"].strip(), form["payment_method"], lines
         )
@@ -90,7 +101,7 @@ def checkout():
         if "stock" in error.errors:
             flash(error.errors["stock"], "error")
             return redirect(url_for("cart.index"))
-        return show_form(error.errors, form, 422)
+        return render_checkout(lines, error.errors, form, 422)
 
     get_cart().clear()
     log_activity("ORDER_PLACED", order_id=order.id, total=order.total, payment=order.payment_method)

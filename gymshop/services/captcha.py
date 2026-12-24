@@ -2,7 +2,8 @@
 
 The answer is never sent to the browser in clear text: the session (a signed cookie) keeps only an
 HMAC of it, made with the SECRET_KEY, so a bot can not read or compute it. Each challenge
-expires after a few minutes and can be checked only once.
+expires after a few minutes and can be checked only once: the server remembers the used ones,
+because a bot could send an old cookie again.
 """
 
 import base64
@@ -20,6 +21,8 @@ ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # without 0/O and 1/I/L, which loo
 LENGTH = 5
 LIFETIME_SECONDS = 300
 WIDTH, HEIGHT = 180, 64
+
+used_nonces = set()
 
 
 def generate_text():
@@ -69,9 +72,10 @@ def new_challenge(session, secret_key):
 
 
 def check_answer(session, secret_key, answer):
-    """True if the answer is correct. The challenge is removed, so it can not be reused."""
+    """True if the answer is correct, the challenge is not expired and was not checked before."""
     challenge = session.pop(SESSION_KEY, None)
-    if not challenge or not answer or time.time() > challenge["expires"]:
+    if challenge is None or challenge["nonce"] in used_nonces or time.time() > challenge["expires"]:
         return False
+    used_nonces.add(challenge["nonce"])
     expected = hash_answer(answer, challenge["nonce"], secret_key)
     return hmac.compare_digest(expected, challenge["hash"])
