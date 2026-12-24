@@ -1,15 +1,7 @@
-# Uploaded files are only images: never run anything from this folder.
+# Uploaded files: only images can be opened and nothing can be executed from this folder.
 Options -Indexes -ExecCGI
-RemoveHandler .php .phtml .php3 .php4 .php5 .phar .py .pl .cgi .sh
-RemoveType .php .phtml .php3 .php4 .php5 .phar .py .pl .cgi .sh
-<IfModule mod_php.c>
-    php_flag engine off
-</IfModule>
 
-# Serve only image files
-<FilesMatch "(?i)\.(jpe?g|png|webp|gif|svg)$">
+Require all denied
+<FilesMatch "\.(jpg|jpeg|png|webp)$">
     Require all granted
-</FilesMatch>
-<FilesMatch "(?i)^(?!.*\.(jpe?g|png|webp|gif|svg)$).*$">
-    Require all denied
 </FilesMatch>

@@ -1,0 +1,19 @@
+# Runs the site behind a real Apache server, to show the .htaccess rules at work:
+#   docker compose up --build    ->  http://localhost:8080
+services:
+  web:
+    build: .
+    environment:
+      SECRET_KEY: local-docker-secret-key
+
+  apache:
+    image: httpd:2.4-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/apache.conf:/usr/local/apache2/conf/extra/gymshop.conf:ro
+      - ./:/var/www/gymshop:ro
+    command: >
+      sh -c "echo 'Include conf/extra/gymshop.conf' >> conf/httpd.conf && httpd-foreground"
+    depends_on:
+      - web
