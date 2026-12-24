@@ -71,3 +71,40 @@ jobs:
           status=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:5000/admin/")
           echo "$status /admin/ (guest must be redirected to login)"
           test "$status" = "302"
+
+  apache-and-seo:
+    name: .htaccess rules on Apache and SEO score
+    needs: tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Start the site behind Apache
+        run: |
+          mkdir -p instance && echo "private" > instance/gymshop.db
+          docker compose up --build -d
+          curl -s -o /dev/null --retry 20 --retry-delay 1 --retry-all-errors --fail http://localhost:8080/
+
+      - name: Check that .htaccess blocks private files
+        run: |
+          check() {
+            status=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8080$2")
+            echo "$status $2 (expected $1)"
+            test "$status" = "$1"
+          }
+          for path in / /products/ /static/css/main.css; do check 200 "$path"; done
+          for path in /run.py /.env.example /README.md /Dockerfile /instance/gymshop.db /gymshop/config.py /tests/ /static/uploads/; do
+            check 403 "$path"
+          done
+
+      - name: Check the Lighthouse SEO score (at least 90)
+        run: |
+          npx --yes lighthouse@13.9.1 http://localhost:8080/ --only-categories=seo --quiet \
+            --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=seo.json
+          node -e "
+            const score = require('./seo.json').categories.seo.score * 100;
+            console.log('SEO score:', score);
+            process.exit(score >= 90 ? 0 : 1);
+          "

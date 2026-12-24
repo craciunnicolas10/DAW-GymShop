@@ -23,7 +23,7 @@ GymShop is an online store for gym supplements: creatine, protein, pre-workout, 
 - Responsive layout for desktop, tablet and phone
 - Security: CSRF, XSS and SQL injection protection, safe uploads, steganography filtering, rate limiting,
   CAPTCHA, security headers and `.htaccess` rules (see [Security](#security))
-- 88 automated tests (pytest) and a style check (Ruff) run by GitHub Actions on every push
+- 89 automated tests (pytest) and a style check (Ruff) run by GitHub Actions on every push
 
 ## Tech stack
 
@@ -34,7 +34,8 @@ GymShop is an online store for gym supplements: creatine, protein, pre-workout, 
 | Payments | Stripe Checkout (official `stripe` library) |
 | Images | Pillow (CAPTCHA images, upload checks and cleaning) |
 | Frontend | Jinja templates, plain CSS (4 files) and plain JavaScript |
-| Tests / CI | pytest, Ruff, GitHub Actions |
+| Tests / CI | pytest, Ruff, Lighthouse, GitHub Actions |
+| Apache | Docker Compose setup that runs the site behind Apache, for the `.htaccess` rules |
 
 ## Project structure
 
@@ -61,7 +62,8 @@ gymshop/
   static/              css, js, images, uploads
 tests/                 pytest tests
 run.py                 entry point (exports `app`)
-.htaccess              protection rules for Apache hosting
+.htaccess              access rules for the Apache server
+docker-compose.yml     starts the site behind Apache (settings in docker/apache.conf)
 ruff.toml              code style and naming rules
 ```
 
@@ -129,7 +131,7 @@ If `STRIPE_SECRET_KEY` is empty, only cash on delivery is offered.
 | CAPTCHA | image CAPTCHA on login and registration; the answer is stored only as an HMAC, expires in 5 minutes and works once | `services/captcha.py` |
 | Steganography filtering | files with data after the end of the image are rejected; every image is redrawn as a new lossy WebP without metadata, which destroys data hidden in pixel bits or EXIF | `services/image_sanitizer.py` |
 | Security headers (grade A) | Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy | `security.py` |
-| `.htaccess` | hidden files, source code, database, logs and private folders are denied; scripts can not run in the uploads folder. On PythonAnywhere (no Apache) the same rules are applied in code by `block_suspicious_paths` | `.htaccess`, `static/uploads/.htaccess` |
+| `.htaccess` | hidden files, source code, database, logs and private folders get 403; only images can be opened from the uploads folder. Tested in CI on a real Apache server. On PythonAnywhere (no Apache) the same rules are applied in code by `block_suspicious_paths` | `.htaccess`, `static/uploads/.htaccess` |
 
 Other measures:
 
@@ -139,6 +141,16 @@ Other measures:
 - payments are confirmed with Stripe, not by the browser
 - attacks (CSRF, CAPTCHA failures, blocked paths, rate limit, rejected uploads) are written to the activity log
 
+### Seeing the `.htaccess` rules at work
+
+```bash
+docker compose up --build       # the site behind Apache, on http://localhost:8080
+curl -I http://localhost:8080/run.py                  # 403 Forbidden
+curl -I http://localhost:8080/instance/gymshop.db     # 403 Forbidden
+```
+
+The whole project folder is public in this Apache setup, so only `.htaccess` protects the private files.
+
 ## Tests
 
 ```bash
@@ -146,10 +158,11 @@ python -m pytest -v
 ruff check . && ruff format --check .
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) has two jobs:
+GitHub Actions (`.github/workflows/ci.yml`) has three jobs:
 
 - **tests:** checks the code style with Ruff, then runs every test on Python 3.12 and 3.13.
 - **smoke-test:** creates a real database, starts the site and checks that the main pages answer.
+- **apache-and-seo:** starts the site behind Apache, checks that `.htaccess` blocks the private files and that the Lighthouse SEO score is at least 90.
 
 ## Deployment (PythonAnywhere, free)
 
@@ -189,4 +202,4 @@ Notes:
 
 - Updating the site later: in the Bash console run `cd DAW-GymShop && git pull`, then press **Reload**.
 - Errors: the **Error log** link on the Web tab shows the Python errors.
-- Free web apps must be renewed every 3 months: press **Run until 3 months from today** on the Web tab.
+- Free web apps expire after one month: before that, log in and extend the web app from the **Web** tab.
