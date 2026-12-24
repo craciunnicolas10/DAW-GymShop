@@ -380,9 +380,10 @@
 
 .price {
     font-family: var(--font-heading);
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 600;
     color: var(--color-ink);
+    white-space: nowrap;
 }
 
 .price--large {
