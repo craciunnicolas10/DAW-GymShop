@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Jurnal de activitate{% endblock %}
+{% block title %}Activity log{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header section-header">
-        <h1>Jurnal de activitate</h1>
-        <a class="button button--dark" href="{{ url_for('admin.download_logs') }}">Descarcă fișierul de log</a>
+        <h1>Activity log</h1>
+        <a class="button button--dark" href="{{ url_for('admin.download_logs') }}">Download log file</a>
     </header>
 
     {% with active = "admin.logs" %}{% include "admin/_nav.html" %}{% endwith %}
@@ -15,47 +15,47 @@
     <form class="content-card log-filters" method="get">
         <div class="form-row">
             <div class="form-group">
-                <label for="level">Nivel</label>
+                <label for="level">Level</label>
                 <select id="level" name="level">
-                    <option value="">Toate</option>
+                    <option value="">All</option>
                     {% for option in levels %}
                         <option value="{{ option }}" {{ 'selected' if level == option }}>{{ option }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="form-group">
-                <label for="search">Caută (utilizator, acțiune, IP...)</label>
+                <label for="search">Search (user, action, IP...)</label>
                 <input type="search" id="search" name="search" value="{{ search }}" maxlength="100">
             </div>
         </div>
-        <button class="button button--small" type="submit">Filtrează</button>
+        <button class="button button--small" type="submit">Filter</button>
     </form>
 
     {% if not entries %}
-        <div class="empty-state"><p>Nu există înregistrări pentru filtrele alese.</p></div>
+        <div class="empty-state"><p>There are no entries for the selected filters.</p></div>
     {% else %}
         <div class="table-wrapper">
             <table class="table table--responsive">
-                <caption>Ultimele {{ entries | length }} înregistrări (cele mai noi primele)</caption>
+                <caption>Last {{ entries | length }} entries (newest first)</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Data</th>
-                        <th scope="col">Nivel</th>
-                        <th scope="col">Utilizator</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Level</th>
+                        <th scope="col">User</th>
                         <th scope="col">IP</th>
-                        <th scope="col">Acțiune</th>
-                        <th scope="col">Detalii</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Details</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for entry in entries %}
                         <tr>
-                            <td data-label="Data">{{ entry.date }}</td>
-                            <td data-label="Nivel"><span class="log-level log-level--{{ entry.level | lower }}">{{ entry.level }}</span></td>
-                            <td data-label="Utilizator">{{ entry.user }}</td>
+                            <td data-label="Date">{{ entry.date }}</td>
+                            <td data-label="Level"><span class="log-level log-level--{{ entry.level | lower }}">{{ entry.level }}</span></td>
+                            <td data-label="User">{{ entry.user }}</td>
                             <td data-label="IP">{{ entry.ip }}</td>
-                            <td data-label="Acțiune"><strong>{{ entry.action }}</strong></td>
-                            <td data-label="Detalii" class="log-details">{{ entry.details }}</td>
+                            <td data-label="Action"><strong>{{ entry.action }}</strong></td>
+                            <td data-label="Details" class="log-details">{{ entry.details }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

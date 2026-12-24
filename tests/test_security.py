@@ -11,10 +11,10 @@ from gymshop.services import captcha
 from gymshop.services.image_sanitizer import ImageSanitizer, UnsafeImageError
 
 PRODUCT_FORM = {
-    "name": "Produs Imagine Test",
+    "name": "Image Test Product",
     "category_id": "1",
     "brand_id": "1",
-    "description": "Produs folosit pentru testarea încărcării de imagini.",
+    "description": "Product used to test the image upload.",
     "price": "10",
     "stock": "1",
 }
@@ -42,7 +42,7 @@ def test_forms_without_csrf_token_are_rejected(app, client, read_log):
 
 def test_forms_with_csrf_token_are_accepted(app, client):
     app.config["CSRF_ENABLED"] = True
-    page = client.get("/products/creatina-monohidrat-300g").get_data(as_text=True)
+    page = client.get("/products/creatine-monohydrate-300g").get_data(as_text=True)
     assert 'name="csrf_token"' in page
     with client.session_transaction() as session:
         token = session["csrf_token"]
@@ -63,11 +63,11 @@ def test_user_input_is_escaped_in_pages(client):
 def test_sql_injection_in_search_is_treated_as_text(client):
     response = client.get("/products/?search=' OR 1=1 --")
     assert response.status_code == 200
-    assert "0 produse găsite" in response.get_data(as_text=True)
+    assert "0 products found" in response.get_data(as_text=True)
 
 
 def test_sql_injection_in_login_does_not_log_in(client):
-    response = client.post("/login", data={"email": "' OR '1'='1' --@x.ro", "password": "' OR '1'='1"})
+    response = client.post("/login", data={"email": "' OR '1'='1' --@x.com", "password": "' OR '1'='1"})
     assert response.status_code == 422
     assert client.get("/orders").status_code == 302  # still a guest
 
@@ -99,7 +99,7 @@ def test_valid_image_is_cleaned_and_saved_as_webp(app, client):
     image = (io.BytesIO(make_image("PNG")), "photo.png")
     client.post("/admin/products/new", data={**PRODUCT_FORM, "image": image}, content_type="multipart/form-data")
 
-    product = Product.query.filter_by(slug="produs-imagine-test").one()
+    product = Product.query.filter_by(slug="image-test-product").one()
     assert product.image_path.startswith("uploads/products/") and product.image_path.endswith(".webp")
     saved_file = app.config["UPLOAD_FOLDER"] / product.image_path.split("/")[-1]
     assert Image.open(saved_file).format == "WEBP"
@@ -181,7 +181,7 @@ def test_register_needs_the_captcha_answer(app, client, monkeypatch):
 
     wrong = client.post("/register", data={**REGISTER_FORM, "captcha": "XXXXX"})
     assert wrong.status_code == 422
-    assert "Codul din imagine nu este corect" in wrong.get_data(as_text=True)
+    assert "The code from the image is not correct" in wrong.get_data(as_text=True)
 
     # the form with the error shows a new CAPTCHA; its answer is again "AB3CD" because generate_text is replaced
     correct = client.post("/register", data={**REGISTER_FORM, "captcha": "ab3cd"})
@@ -237,4 +237,4 @@ def test_sensitive_paths_are_blocked_and_logged(client, read_log, path):
 
 def test_normal_paths_are_not_blocked():
     assert not is_blocked_path("/admin/logs/download")
-    assert not is_blocked_path("/products/creatina-monohidrat-300g")
+    assert not is_blocked_path("/products/creatine-monohydrate-300g")

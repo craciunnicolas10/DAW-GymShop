@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import product_card %}
 
-{% block title %}Creatină, proteine și pre-workout pentru sală{% endblock %}
+{% block title %}Creatine, protein and pre-workout for the gym{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">
@@ -19,21 +19,21 @@
 
 {% block content %}
 {% set slides = [
-    {"image": "images/banners/banner-creatine.svg", "eyebrow": "Forță și putere", "title": "Creatină monohidrat de la 89,99 lei",
-     "text": "Cel mai studiat supliment pentru performanță. 5 g pe zi, fără încărcare.", "category": "creatina", "button": "Vezi creatina"},
-    {"image": "images/banners/banner-protein.svg", "eyebrow": "Recuperare rapidă", "title": "Proteine din zer și vegane",
-     "text": "Până la 27 g de proteină pe porție, pentru masă musculară și refacere.", "category": "proteine", "button": "Alege proteina"},
-    {"image": "images/banners/banner-preworkout.svg", "eyebrow": "Energie maximă", "title": "Pre-workout pentru antrenamente intense",
-     "text": "Focus, pump și energie, cu sau fără stimulente.", "category": "pre-workout", "button": "Descoperă pre-workout"},
+    {"image": "images/banners/banner-creatine.svg", "eyebrow": "Strength and power", "title": "Creatine monohydrate from 89.99 RON",
+     "text": "The most studied performance supplement. 5 g per day, no loading phase.", "category": "creatine", "button": "View creatine"},
+    {"image": "images/banners/banner-protein.svg", "eyebrow": "Fast recovery", "title": "Whey and vegan protein",
+     "text": "Up to 27 g of protein per serving, for muscle mass and recovery.", "category": "protein", "button": "Choose your protein"},
+    {"image": "images/banners/banner-preworkout.svg", "eyebrow": "Maximum energy", "title": "Pre-workout for intense training",
+     "text": "Focus, pump and energy, with or without stimulants.", "category": "pre-workout", "button": "Discover pre-workout"},
 ] %}
 
-<section class="hero" aria-label="Oferte principale">
-    <h1 class="visually-hidden">GymShop - magazin online de suplimente pentru sală</h1>
+<section class="hero" aria-label="Main offers">
+    <h1 class="visually-hidden">GymShop - online store for gym supplements</h1>
     <div class="carousel" data-carousel data-interval="5000">
         <div class="carousel__track">
             {% for slide in slides %}
                 <article class="carousel__slide{% if loop.first %} is-active{% endif %}"
-                         aria-roledescription="slide" aria-label="{{ loop.index }} din {{ slides | length }}"
+                         aria-roledescription="slide" aria-label="{{ loop.index }} of {{ slides | length }}"
                          {% if not loop.first %}aria-hidden="true"{% endif %}>
                     <img class="carousel__image" src="{{ url_for('static', filename=slide.image) }}" alt="" width="1200" height="480"
                          {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
@@ -48,13 +48,13 @@
             {% endfor %}
         </div>
 
-        <button class="carousel__control carousel__control--prev" type="button" aria-label="Slide-ul anterior">&#10094;</button>
-        <button class="carousel__control carousel__control--next" type="button" aria-label="Slide-ul următor">&#10095;</button>
+        <button class="carousel__control carousel__control--prev" type="button" aria-label="Previous slide">&#10094;</button>
+        <button class="carousel__control carousel__control--next" type="button" aria-label="Next slide">&#10095;</button>
 
-        <div class="carousel__dots" role="group" aria-label="Alege slide-ul">
+        <div class="carousel__dots" role="group" aria-label="Choose a slide">
             {% for slide in slides %}
                 <button class="carousel__dot{% if loop.first %} is-active{% endif %}" type="button"
-                        aria-label="Mergi la slide-ul {{ loop.index }}" data-slide="{{ loop.index0 }}"></button>
+                        aria-label="Go to slide {{ loop.index }}" data-slide="{{ loop.index0 }}"></button>
             {% endfor %}
         </div>
     </div>
@@ -63,16 +63,16 @@
 <section class="container section" aria-labelledby="categories-title">
     <div class="section-header">
         <div>
-            <h2 id="categories-title">Categorii</h2>
-            <p class="section-subtitle">Alege suplimentul potrivit obiectivului tău.</p>
+            <h2 id="categories-title">Categories</h2>
+            <p class="section-subtitle">Choose the right supplement for your goal.</p>
         </div>
-        <a href="{{ url_for('products.index') }}">Vezi toate produsele &rarr;</a>
+        <a href="{{ url_for('products.index') }}">View all products &rarr;</a>
     </div>
     <div class="category-grid">
         {% for category in categories %}
             <a class="category-card" href="{{ url_for('products.index', category=category.slug) }}">
                 <strong>{{ category.name }}</strong>
-                <span>{{ category.products | length }} produse</span>
+                <span>{{ category.products | length }} products</span>
             </a>
         {% endfor %}
     </div>
@@ -81,8 +81,8 @@
 <section class="container section" aria-labelledby="featured-title">
     <div class="section-header">
         <div>
-            <h2 id="featured-title">Produse recomandate</h2>
-            <p class="section-subtitle">Cele mai căutate suplimente din magazin.</p>
+            <h2 id="featured-title">Featured products</h2>
+            <p class="section-subtitle">The most popular supplements in our store.</p>
         </div>
     </div>
     <div class="product-grid">
@@ -93,12 +93,12 @@
 </section>
 
 <section class="container section" aria-labelledby="benefits-title">
-    <h2 id="benefits-title">De ce GymShop?</h2>
+    <h2 id="benefits-title">Why GymShop?</h2>
     <ul class="feature-list">
-        <li><strong>Livrare 24-48h</strong> Comenzile plasate până la ora 14:00 pleacă în aceeași zi.</li>
-        <li><strong>Produse verificate</strong> Lucrăm doar cu distribuitori autorizați și loturi testate.</li>
-        <li><strong>Plată sigură</strong> Plătești online cu cardul prin Stripe sau ramburs la livrare.</li>
-        <li><strong>Retur 14 zile</strong> Poți returna produsele sigilate fără explicații.</li>
+        <li><strong>Delivery in 24-48h</strong> Orders placed before 14:00 are shipped the same day.</li>
+        <li><strong>Verified products</strong> We only work with authorized distributors and tested batches.</li>
+        <li><strong>Secure payment</strong> Pay online by card through Stripe, or in cash on delivery.</li>
+        <li><strong>14-day returns</strong> You can return sealed products without giving a reason.</li>
     </ul>
 </section>
 {% endblock %}

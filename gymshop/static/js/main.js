@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isOpen = mainNav.classList.toggle('is-open');
             navToggle.classList.toggle('is-open', isOpen);
             navToggle.setAttribute('aria-expanded', String(isOpen));
-            navToggle.setAttribute('aria-label', isOpen ? 'Închide meniul' : 'Deschide meniul');
+            navToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
         });
     }
 

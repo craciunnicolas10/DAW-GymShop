@@ -58,7 +58,7 @@ def create_product():
     ProductRepository().add(product)
 
     log_activity("ADMIN_PRODUCT_CREATE", product_id=product.id, name=product.name)
-    flash(f"Produsul „{product.name}” a fost adăugat.", "success")
+    flash(f"'{product.name}' was added.", "success")
     return redirect(url_for("admin.products"))
 
 
@@ -66,7 +66,7 @@ def create_product():
 @admin_required
 def edit_product(product_id):
     repository = ProductRepository()
-    product = repository.get_or_fail(product_id, "Produsul nu există.")
+    product = repository.get_or_fail(product_id, "This product does not exist.")
 
     if request.method == "GET":
         return render_product_form(product, product_to_form(product))
@@ -86,7 +86,7 @@ def edit_product(product_id):
     repository.save()
 
     log_activity("ADMIN_PRODUCT_UPDATE", product_id=product.id, price=product.price, stock=product.stock)
-    flash(f"Produsul „{product.name}” a fost actualizat.", "success")
+    flash(f"'{product.name}' was updated.", "success")
     return redirect(url_for("admin.products"))
 
 
@@ -94,7 +94,7 @@ def edit_product(product_id):
 @admin_required
 def delete_product(product_id):
     repository = ProductRepository()
-    product = repository.get_or_fail(product_id, "Produsul nu există.")
+    product = repository.get_or_fail(product_id, "This product does not exist.")
     name, image_path = product.name, product.image_path
 
     try:
@@ -102,11 +102,11 @@ def delete_product(product_id):
     except IntegrityError:
         # The product appears in orders (foreign key), so the database refuses to delete it.
         db.session.rollback()
-        flash(f"Produsul „{name}” apare în comenzi și nu poate fi șters. Poți seta stocul la 0.", "error")
+        flash(f"'{name}' appears in orders and can not be deleted. You can set its stock to 0.", "error")
     else:
         delete_product_image(image_path)
         log_activity("ADMIN_PRODUCT_DELETE", product_id=product_id, name=name)
-        flash(f"Produsul „{name}” a fost șters.", "success")
+        flash(f"'{name}' was deleted.", "success")
 
     return redirect(url_for("admin.products"))
 
@@ -118,27 +118,27 @@ def validate_product(form, product_id=None):
 
     validator = (
         FormValidator(form)
-        .required("name", "Nume")
-        .min_length("name", "Nume", 3)
-        .max_length("name", "Nume", 150)
-        .required("category_id", "Categorie")
-        .choice("category_id", "Categorie", category_ids)
+        .required("name", "Name")
+        .min_length("name", "Name", 3)
+        .max_length("name", "Name", 150)
+        .required("category_id", "Category")
+        .choice("category_id", "Category", category_ids)
         .required("brand_id", "Brand")
         .choice("brand_id", "Brand", brand_ids)
-        .required("description", "Descriere")
-        .min_length("description", "Descriere", 20)
-        .max_length("description", "Descriere", 5000)
-        .required("price", "Preț")
-        .number("price", "Preț", 0.01)
-        .required("stock", "Stoc")
-        .integer("stock", "Stoc", 0, 100_000)
-        .integer("weight_grams", "Gramaj", 1, 100_000)
-        .integer("servings", "Porții", 1, 10_000)
+        .required("description", "Description")
+        .min_length("description", "Description", 20)
+        .max_length("description", "Description", 5000)
+        .required("price", "Price")
+        .number("price", "Price", 0.01)
+        .required("stock", "Stock")
+        .integer("stock", "Stock", 0, 100_000)
+        .integer("weight_grams", "Net weight", 1, 100_000)
+        .integer("servings", "Servings", 1, 10_000)
     )
 
     slug = slugify(form.get("name", ""))
     if "name" not in validator.errors and (not slug or ProductRepository().slug_exists(slug, product_id)):
-        validator.errors["name"] = "Există deja un produs cu un nume asemănător."
+        validator.errors["name"] = "A product with a similar name already exists."
 
     validator.validate()
     return slug
@@ -200,17 +200,17 @@ def orders():
 @admin_required
 def update_order_status(order_id):
     repository = OrderRepository()
-    order = repository.get_or_fail(order_id, "Comanda nu există.")
+    order = repository.get_or_fail(order_id, "This order does not exist.")
     status = request.form.get("status", "")
 
     if status not in Order.STATUS_LABELS:
-        flash("Statusul ales nu este valid.", "error")
+        flash("The chosen status is not valid.", "error")
         return redirect(url_for("admin.orders"))
 
     old_status = order.status
     repository.update_status(order, status)
     log_activity("ADMIN_ORDER_STATUS", order_id=order.id, old=old_status, new=status)
-    flash(f"Statusul comenzii #{order.id} este acum „{order.status_label}”.", "success")
+    flash(f"Order #{order.id} is now '{order.status_label}'.", "success")
     return redirect(url_for("admin.orders"))
 
 

@@ -1,57 +1,57 @@
 {% extends "base.html" %}
 {% from "macros.html" import field_error, group_class %}
 
-{% block title %}Finalizare comandă{% endblock %}
+{% block title %}Checkout{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
         <ol class="breadcrumbs">
-            <li><a href="{{ url_for('cart.index') }}">Coș</a></li>
-            <li>Finalizare comandă</li>
+            <li><a href="{{ url_for('cart.index') }}">Cart</a></li>
+            <li>Checkout</li>
         </ol>
-        <h1>Finalizare comandă</h1>
+        <h1>Checkout</h1>
     </header>
 
     <div class="two-columns">
         <form class="content-card" method="post" novalidate>
             {{ csrf_field() }}
-            <h2>Date de livrare</h2>
+            <h2>Delivery details</h2>
 
             <div class="{{ group_class(errors, 'shipping_address') }}">
-                <label for="shipping_address">Adresă de livrare</label>
+                <label for="shipping_address">Delivery address</label>
                 <textarea id="shipping_address" name="shipping_address" maxlength="255" required
-                          placeholder="Stradă, număr, bloc, apartament, oraș, județ">{{ form.get('shipping_address', '') }}</textarea>
+                          placeholder="Street, number, building, apartment, city, county">{{ form.get('shipping_address', '') }}</textarea>
                 {{ field_error(errors, 'shipping_address') }}
             </div>
 
             <div class="{{ group_class(errors, 'phone') }}">
-                <label for="phone">Telefon</label>
+                <label for="phone">Phone</label>
                 <input type="tel" id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="07xxxxxxxx" required>
                 {{ field_error(errors, 'phone') }}
             </div>
 
             <fieldset class="{{ group_class(errors, 'payment_method') }} payment-options">
-                <legend>Metodă de plată</legend>
+                <legend>Payment method</legend>
                 {% for method in payment_methods %}
                     <label class="payment-option">
                         <input type="radio" name="payment_method" value="{{ method }}" {{ 'checked' if form.get('payment_method') == method }}>
                         {% if method == 'card' %}
-                            <span><strong>Card online</strong> - plată securizată prin Stripe</span>
+                            <span><strong>Online card</strong> - secure payment through Stripe</span>
                         {% else %}
-                            <span><strong>Ramburs</strong> - plătești curierului la livrare</span>
+                            <span><strong>Cash on delivery</strong> - pay the courier when you receive the order</span>
                         {% endif %}
                     </label>
                 {% endfor %}
                 {{ field_error(errors, 'payment_method') }}
             </fieldset>
 
-            <button class="button button--block" type="submit">Plasează comanda ({{ total | price }})</button>
+            <button class="button button--block" type="submit">Place order ({{ total | price }})</button>
         </form>
 
-        <aside class="summary-box" aria-label="Produse comandate">
-            <h2>Produse</h2>
+        <aside class="summary-box" aria-label="Ordered products">
+            <h2>Products</h2>
             {% for line in lines %}
                 <div class="summary-row">
                     <span>{{ line.quantity }} &times; {{ line.product.name }}</span>

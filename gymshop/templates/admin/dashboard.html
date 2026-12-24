@@ -1,36 +1,36 @@
 {% extends "base.html" %}
 {% from "macros.html" import status_badge %}
 
-{% block title %}Panou de administrare{% endblock %}
+{% block title %}Admin dashboard{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
-        <h1>Panou de administrare</h1>
+        <h1>Admin dashboard</h1>
     </header>
 
     {% with active = "admin.dashboard" %}{% include "admin/_nav.html" %}{% endwith %}
 
     <div class="stats-grid">
-        <div class="stat-card"><span class="stat-card__label">Produse</span><span class="stat-card__value">{{ product_count }}</span></div>
-        <div class="stat-card"><span class="stat-card__label">Stoc redus / epuizat</span><span class="stat-card__value">{{ low_stock_count }}</span></div>
-        <div class="stat-card"><span class="stat-card__label">Comenzi ({{ user_count }} utilizatori)</span><span class="stat-card__value">{{ order_count }}</span></div>
-        <div class="stat-card"><span class="stat-card__label">Vânzări (fără anulate)</span><span class="stat-card__value">{{ revenue | price }}</span></div>
+        <div class="stat-card"><span class="stat-card__label">Products</span><span class="stat-card__value">{{ product_count }}</span></div>
+        <div class="stat-card"><span class="stat-card__label">Low / out of stock</span><span class="stat-card__value">{{ low_stock_count }}</span></div>
+        <div class="stat-card"><span class="stat-card__label">Orders ({{ user_count }} users)</span><span class="stat-card__value">{{ order_count }}</span></div>
+        <div class="stat-card"><span class="stat-card__label">Sales (excluding cancelled)</span><span class="stat-card__value">{{ revenue | price }}</span></div>
     </div>
 
     <section aria-labelledby="recent-orders-title">
         <div class="section-header">
-            <h2 id="recent-orders-title">Comenzi recente</h2>
-            <a href="{{ url_for('admin.orders') }}">Toate comenzile &rarr;</a>
+            <h2 id="recent-orders-title">Recent orders</h2>
+            <a href="{{ url_for('admin.orders') }}">All orders &rarr;</a>
         </div>
         <div class="table-wrapper">
             <table class="table table--responsive">
                 <thead>
                     <tr>
-                        <th scope="col">Comandă</th>
-                        <th scope="col">Client</th>
-                        <th scope="col">Data</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Date</th>
                         <th scope="col">Status</th>
                         <th scope="col" class="numeric">Total</th>
                     </tr>
@@ -38,9 +38,9 @@
                 <tbody>
                     {% for order in recent_orders %}
                         <tr>
-                            <td data-label="Comandă"><a href="{{ url_for('orders.show', order_id=order.id) }}">#{{ order.id }}</a></td>
-                            <td data-label="Client">{{ order.user.full_name }}</td>
-                            <td data-label="Data">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td data-label="Order"><a href="{{ url_for('orders.show', order_id=order.id) }}">#{{ order.id }}</a></td>
+                            <td data-label="Customer">{{ order.user.full_name }}</td>
+                            <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</td>
                             <td data-label="Status">{{ status_badge(order) }}</td>
                             <td data-label="Total" class="numeric">{{ order.total | price }}</td>
                         </tr>

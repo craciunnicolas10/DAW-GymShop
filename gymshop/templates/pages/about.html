@@ -1,63 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}Ghid suplimente{% endblock %}
-{% block description %}Ghid GymShop: cum se folosesc creatina, proteina și pre-workout-ul, doze orientative și surse științifice.{% endblock %}
+{% block title %}Supplement guide{% endblock %}
+{% block description %}GymShop guide: how to use creatine, protein and pre-workout, with typical doses and scientific sources.{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
         <ol class="breadcrumbs">
-            <li><a href="{{ url_for('main.home') }}">Acasă</a></li>
-            <li>Ghid suplimente</li>
+            <li><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li>Supplement guide</li>
         </ol>
-        <h1>Ghid de utilizare a suplimentelor</h1>
-        <p class="text-muted">Informații generale despre cele mai folosite suplimente pentru sală. Nu înlocuiesc sfatul unui medic sau nutriționist.</p>
+        <h1>How to use supplements</h1>
+        <p class="text-muted">General information about the most common gym supplements. It does not replace the advice of a doctor or nutritionist.</p>
     </header>
 
     <article class="content-card media-text">
-        <img src="{{ url_for('static', filename='images/products/creatina-monohidrat-300g.svg') }}" alt="Recipient de creatină monohidrat" width="320" height="320" loading="lazy">
+        <img src="{{ url_for('static', filename='images/products/creatine-monohydrate-300g.svg') }}" alt="Container of creatine monohydrate" width="320" height="320" loading="lazy">
         <div>
-            <h2>Creatina: cel mai studiat supliment</h2>
+            <h2>Creatine: the most studied supplement</h2>
             <p>
-                Creatina monohidrat crește rezervele de fosfocreatină din mușchi, ceea ce ajută la refacerea rapidă a energiei
-                (ATP) în eforturile scurte și intense, precum ridicarea greutăților sau sprinturile. Este unul dintre puținele
-                suplimente cu efecte demonstrate de sute de studii.
+                Creatine monohydrate increases the phosphocreatine stores in the muscles, which helps restore energy
+                (ATP) quickly during short and intense efforts, such as weightlifting or sprinting. It is one of the few
+                supplements with effects shown by hundreds of studies.
             </p>
             <p>
-                Nu este necesară o fază de „încărcare”: o doză zilnică de 3-5 g, luată constant, saturează mușchii în aproximativ
-                3-4 săptămâni. Momentul zilei contează mai puțin decât regularitatea.
+                A "loading" phase is not necessary: a daily dose of 3-5 g, taken consistently, saturates the muscles in about
+                3-4 weeks. The time of day matters less than taking it regularly.
             </p>
-            <a class="button button--outline" href="{{ url_for('products.index', category='creatina') }}">Vezi produsele cu creatină</a>
+            <a class="button button--outline" href="{{ url_for('products.index', category='creatine') }}">View creatine products</a>
         </div>
     </article>
 
     <article class="content-card">
-        <h2>Doze orientative</h2>
+        <h2>Typical doses</h2>
         <div class="table-wrapper">
             <table class="table">
-                <caption>Doze uzuale pentru un adult sănătos</caption>
+                <caption>Usual doses for a healthy adult</caption>
                 <thead>
-                    <tr><th scope="col">Supliment</th><th scope="col">Doză uzuală</th><th scope="col">Când se ia</th><th scope="col">Obiectiv</th></tr>
+                    <tr><th scope="col">Supplement</th><th scope="col">Usual dose</th><th scope="col">When to take it</th><th scope="col">Goal</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Creatină monohidrat</td><td>3-5 g / zi</td><td>Oricând, zilnic</td><td>Forță și putere</td></tr>
-                    <tr><td>Proteină din zer</td><td>20-40 g / porție</td><td>După antrenament sau între mese</td><td>Recuperare, masă musculară</td></tr>
-                    <tr><td>Pre-workout cu cofeină</td><td>max. 3-6 mg cofeină / kg corp</td><td>30-45 min înainte de antrenament</td><td>Energie și concentrare</td></tr>
-                    <tr><td>Beta-alanină</td><td>3,2-6,4 g / zi</td><td>Zilnic, în doze împărțite</td><td>Rezistență la efort intens</td></tr>
-                    <tr><td>Magneziu</td><td>200-400 mg / zi</td><td>Seara</td><td>Funcție musculară, somn</td></tr>
+                    <tr><td>Creatine monohydrate</td><td>3-5 g / day</td><td>Any time, daily</td><td>Strength and power</td></tr>
+                    <tr><td>Whey protein</td><td>20-40 g / serving</td><td>After training or between meals</td><td>Recovery, muscle mass</td></tr>
+                    <tr><td>Pre-workout with caffeine</td><td>max. 3-6 mg caffeine / kg of body weight</td><td>30-45 min before training</td><td>Energy and focus</td></tr>
+                    <tr><td>Beta-alanine</td><td>3.2-6.4 g / day</td><td>Daily, in split doses</td><td>Endurance in intense effort</td></tr>
+                    <tr><td>Magnesium</td><td>200-400 mg / day</td><td>In the evening</td><td>Muscle function, sleep</td></tr>
                 </tbody>
             </table>
         </div>
     </article>
 
     <article class="content-card">
-        <h2>Surse și lecturi recomandate</h2>
-        <p>Informațiile de mai sus sunt rezumate din pozițiile oficiale ale organizațiilor de nutriție sportivă:</p>
+        <h2>Sources and further reading</h2>
+        <p>The information above is summarized from the official positions of sports nutrition organizations:</p>
         <ul>
-            <li><a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z" target="_blank" rel="noopener noreferrer">ISSN Position Stand: suplimentarea cu creatină</a></li>
-            <li><a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0177-8" target="_blank" rel="noopener noreferrer">ISSN Position Stand: proteinele și efortul fizic</a></li>
-            <li><a href="https://examine.com/supplements/creatine/" target="_blank" rel="noopener noreferrer">Examine.com: analiza studiilor despre creatină</a></li>
-            <li><a href="https://www.efsa.europa.eu/en/topics/topic/caffeine" target="_blank" rel="noopener noreferrer">EFSA: siguranța consumului de cofeină</a></li>
+            <li><a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z" target="_blank" rel="noopener noreferrer">ISSN Position Stand: creatine supplementation</a></li>
+            <li><a href="https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0177-8" target="_blank" rel="noopener noreferrer">ISSN Position Stand: protein and exercise</a></li>
+            <li><a href="https://examine.com/supplements/creatine/" target="_blank" rel="noopener noreferrer">Examine.com: analysis of the creatine studies</a></li>
+            <li><a href="https://www.efsa.europa.eu/en/topics/topic/caffeine" target="_blank" rel="noopener noreferrer">EFSA: safety of caffeine</a></li>
         </ul>
     </article>
 </div>

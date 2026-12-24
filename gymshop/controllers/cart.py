@@ -25,7 +25,7 @@ def index():
 
 @cart.route("/add", methods=["POST"])
 def add():
-    product = ProductRepository().get_or_fail(read_int("product_id"), "Produsul nu există.")
+    product = ProductRepository().get_or_fail(read_int("product_id"), "This product does not exist.")
     quantity = read_int("quantity", 1)
 
     try:
@@ -34,7 +34,7 @@ def add():
         flash(str(error), "error")
     else:
         log_activity("CART_ADD", product_id=product.id, quantity=quantity, cart_quantity=new_quantity)
-        flash(f"„{product.name}” a fost adăugat în coș.", "success")
+        flash(f"'{product.name}' was added to your cart.", "success")
 
     return redirect(url_for("cart.index"))
 
@@ -51,7 +51,7 @@ def update():
         shopping_cart.update(product_id, read_int("quantity"), product.stock)
 
     log_activity("CART_UPDATE", product_id=product_id, quantity=shopping_cart.get_quantity(product_id))
-    flash("Coșul a fost actualizat.", "success")
+    flash("Your cart was updated.", "success")
     return redirect(url_for("cart.index"))
 
 
@@ -60,5 +60,5 @@ def remove():
     product_id = read_int("product_id")
     get_cart().remove(product_id)
     log_activity("CART_REMOVE", product_id=product_id)
-    flash("Produsul a fost eliminat din coș.", "success")
+    flash("The product was removed from your cart.", "success")
     return redirect(url_for("cart.index"))

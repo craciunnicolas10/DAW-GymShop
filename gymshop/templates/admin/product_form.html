@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import field_error, group_class %}
 
-{% block title %}{{ "Editare produs" if product else "Produs nou" }}{% endblock %}
+{% block title %}{{ "Edit product" if product else "New product" }}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
@@ -9,10 +9,10 @@
     <header class="page-header">
         <ol class="breadcrumbs">
             <li><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
-            <li><a href="{{ url_for('admin.products') }}">Produse</a></li>
-            <li>{{ product.name if product else "Produs nou" }}</li>
+            <li><a href="{{ url_for('admin.products') }}">Products</a></li>
+            <li>{{ product.name if product else "New product" }}</li>
         </ol>
-        <h1>{{ "Editare produs" if product else "Produs nou" }}</h1>
+        <h1>{{ "Edit product" if product else "New product" }}</h1>
     </header>
 
     {% with active = "admin.products" %}{% include "admin/_nav.html" %}{% endwith %}
@@ -20,16 +20,16 @@
     <form class="form-card form-card--wide" method="post" enctype="multipart/form-data" novalidate>
         {{ csrf_field() }}
         <div class="{{ group_class(errors, 'name') }}">
-            <label for="name">Nume produs</label>
+            <label for="name">Product name</label>
             <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" maxlength="150" required>
             {{ field_error(errors, 'name') }}
         </div>
 
         <div class="form-row">
             <div class="{{ group_class(errors, 'category_id') }}">
-                <label for="category_id">Categorie</label>
+                <label for="category_id">Category</label>
                 <select id="category_id" name="category_id" required>
-                    <option value="">Alege categoria</option>
+                    <option value="">Choose a category</option>
                     {% for category in categories %}
                         <option value="{{ category.id }}" {{ 'selected' if form.get('category_id') == category.id | string }}>{{ category.name }}</option>
                     {% endfor %}
@@ -40,7 +40,7 @@
             <div class="{{ group_class(errors, 'brand_id') }}">
                 <label for="brand_id">Brand</label>
                 <select id="brand_id" name="brand_id" required>
-                    <option value="">Alege brandul</option>
+                    <option value="">Choose a brand</option>
                     {% for brand in brands %}
                         <option value="{{ brand.id }}" {{ 'selected' if form.get('brand_id') == brand.id | string }}>{{ brand.name }}</option>
                     {% endfor %}
@@ -50,19 +50,19 @@
         </div>
 
         <div class="{{ group_class(errors, 'description') }}">
-            <label for="description">Descriere</label>
+            <label for="description">Description</label>
             <textarea id="description" name="description" maxlength="5000" required>{{ form.get('description', '') }}</textarea>
             {{ field_error(errors, 'description') }}
         </div>
 
         <div class="form-row">
             <div class="{{ group_class(errors, 'price') }}">
-                <label for="price">Preț (lei)</label>
+                <label for="price">Price (RON)</label>
                 <input type="number" id="price" name="price" value="{{ form.get('price', '') }}" min="0.01" step="0.01" required>
                 {{ field_error(errors, 'price') }}
             </div>
             <div class="{{ group_class(errors, 'stock') }}">
-                <label for="stock">Stoc (bucăți)</label>
+                <label for="stock">Stock (items)</label>
                 <input type="number" id="stock" name="stock" value="{{ form.get('stock', '') }}" min="0" step="1" required>
                 {{ field_error(errors, 'stock') }}
             </div>
@@ -70,30 +70,30 @@
 
         <div class="form-row">
             <div class="{{ group_class(errors, 'weight_grams') }}">
-                <label for="weight_grams">Gramaj (g) <span class="text-muted">- opțional</span></label>
+                <label for="weight_grams">Net weight (g) <span class="text-muted">- optional</span></label>
                 <input type="number" id="weight_grams" name="weight_grams" value="{{ form.get('weight_grams', '') }}" min="1" step="1">
                 {{ field_error(errors, 'weight_grams') }}
             </div>
             <div class="{{ group_class(errors, 'servings') }}">
-                <label for="servings">Porții <span class="text-muted">- opțional</span></label>
+                <label for="servings">Servings <span class="text-muted">- optional</span></label>
                 <input type="number" id="servings" name="servings" value="{{ form.get('servings', '') }}" min="1" step="1">
                 {{ field_error(errors, 'servings') }}
             </div>
         </div>
 
         <div class="{{ group_class(errors, 'image') }}">
-            <label for="image">Imagine produs</label>
+            <label for="image">Product image</label>
             {% if product %}
-                <img class="form-image-preview" src="{{ url_for('static', filename=product.image) }}" alt="Imaginea actuală" width="120" height="120">
+                <img class="form-image-preview" src="{{ url_for('static', filename=product.image) }}" alt="Current image" width="120" height="120">
             {% endif %}
             <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp">
-            <span class="form-hint">Formate acceptate: {{ allowed_extensions }}. Dimensiune maximă: 12 MB.{% if product %} Lasă gol pentru a păstra imaginea actuală.{% endif %}</span>
+            <span class="form-hint">Accepted formats: {{ allowed_extensions }}. Maximum size: 12 MB.{% if product %} Leave empty to keep the current image.{% endif %}</span>
             {{ field_error(errors, 'image') }}
         </div>
 
         <div class="table-actions">
-            <button class="button" type="submit">{{ "Salvează modificările" if product else "Adaugă produsul" }}</button>
-            <a class="button button--outline" href="{{ url_for('admin.products') }}">Renunță</a>
+            <button class="button" type="submit">{{ "Save changes" if product else "Add product" }}</button>
+            <a class="button button--outline" href="{{ url_for('admin.products') }}">Cancel</a>
         </div>
     </form>
 </div>

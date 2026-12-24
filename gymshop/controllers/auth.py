@@ -27,26 +27,28 @@ def check_captcha(validator):
         return
     if not captcha.check_answer(session, current_app.config["SECRET_KEY"], request.form.get("captcha", "")):
         log_activity("CAPTCHA_FAILED", level=WARNING, path=request.path)
-        validator.errors["captcha"] = "Codul din imagine nu este corect. Încearcă din nou."
+        validator.errors["captcha"] = "The code from the image is not correct. Try again."
 
 
 def validate_registration(form):
     validator = (
         FormValidator(form)
-        .required("full_name", "Nume complet")
-        .min_length("full_name", "Nume complet", 3)
-        .max_length("full_name", "Nume complet", 100)
+        .required("full_name", "Full name")
+        .min_length("full_name", "Full name", 3)
+        .max_length("full_name", "Full name", 100)
         .required("email", "Email")
         .email("email", "Email")
         .max_length("email", "Email", 150)
-        .required("password", "Parolă")
-        .min_length("password", "Parolă", 8)
-        .pattern("password", r"(?=.*[A-Za-z])(?=.*\d).+", "Parola trebuie să conțină cel puțin o literă și o cifră.")
-        .required("password_confirmation", "Confirmare parolă")
-        .matches("password_confirmation", "password", "Confirmarea parolei")
+        .required("password", "Password")
+        .min_length("password", "Password", 8)
+        .pattern(
+            "password", r"(?=.*[A-Za-z])(?=.*\d).+", "The password must contain at least one letter and one digit."
+        )
+        .required("password_confirmation", "Confirm password")
+        .matches("password_confirmation", "password", "Confirm password")
     )
     if validator.is_valid() and UserRepository().email_exists(form["email"]):
-        validator.errors["email"] = "Există deja un cont cu această adresă de email."
+        validator.errors["email"] = "An account with this email address already exists."
     check_captcha(validator)
     validator.validate()
 
@@ -62,7 +64,7 @@ def login():
     form = request.form
     try:
         validator = (
-            FormValidator(form).required("email", "Email").email("email", "Email").required("password", "Parolă")
+            FormValidator(form).required("email", "Email").email("email", "Email").required("password", "Password")
         )
         check_captcha(validator)
         validator.validate()
@@ -72,12 +74,12 @@ def login():
     user = UserRepository().get_by_email(form["email"])
     if user is None or not user.check_password(form["password"]):
         log_activity("LOGIN_FAILED", level=WARNING, email=form["email"])
-        errors = {"email": "Adresa de email sau parola este incorectă."}
+        errors = {"email": "The email address or the password is incorrect."}
         return render_form("auth/login.html", errors, form, 422)
 
     login_user(user)
     log_activity("LOGIN", role=user.role.name)
-    flash(f"Bine ai revenit, {user.full_name}!", "success")
+    flash(f"Welcome back, {user.full_name}!", "success")
 
     next_page = request.args.get("next", "")
     if is_safe_redirect(next_page):
@@ -102,7 +104,7 @@ def register():
     user = UserRepository().create_customer(form["full_name"].strip(), form["email"], form["password"])
     login_user(user)
     log_activity("REGISTER", user_id=user.id)
-    flash("Contul a fost creat. Bine ai venit în comunitatea GymShop!", "success")
+    flash("Your account was created. Welcome to GymShop!", "success")
     return redirect(url_for("main.home"))
 
 
@@ -111,5 +113,5 @@ def register():
 def logout():
     log_activity("LOGOUT")
     logout_user()
-    flash("Te-ai deconectat cu succes.", "success")
+    flash("You have been logged out.", "success")
     return redirect(url_for("main.home"))

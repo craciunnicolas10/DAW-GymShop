@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% from "macros.html" import field_error, group_class %}
 
-{% block title %}Autentificare{% endblock %}
-{% block description %}Intră în contul tău GymShop pentru a plasa comenzi și a vedea istoricul lor.{% endblock %}
+{% block title %}Log in{% endblock %}
+{% block description %}Log in to your GymShop account to place orders and see your order history.{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
 {% block content %}
 <section class="container section">
     <div class="form-card">
-        <h1>Autentificare</h1>
-        <p class="text-muted">Intră în cont pentru a plasa comenzi și a vedea istoricul lor.</p>
+        <h1>Log in</h1>
+        <p class="text-muted">Log in to place orders and see your order history.</p>
 
         <form method="post" novalidate>
             {{ csrf_field() }}
@@ -20,24 +20,24 @@
             </div>
 
             <div class="{{ group_class(errors, 'password') }}">
-                <label for="password">Parolă</label>
+                <label for="password">Password</label>
                 <input type="password" id="password" name="password" autocomplete="current-password" required>
                 {{ field_error(errors, 'password') }}
             </div>
             {% if captcha_image %}
                 <div class="{{ group_class(errors, 'captcha') }}">
-                    <label for="captcha">Scrie caracterele din imagine</label>
-                    <img class="captcha-image" src="{{ captcha_image }}" alt="Cod CAPTCHA: caractere distorsionate" width="180" height="64">
+                    <label for="captcha">Type the characters from the image</label>
+                    <img class="captcha-image" src="{{ captcha_image }}" alt="CAPTCHA code: distorted characters" width="180" height="64">
                     <input type="text" id="captcha" name="captcha" autocomplete="off" autocapitalize="characters" maxlength="5" required>
-                    <span class="form-hint">Nu se ține cont de litere mari sau mici. Altă imagine: reîncarcă pagina.</span>
+                    <span class="form-hint">Upper or lower case does not matter. For another image, reload the page.</span>
                     {{ field_error(errors, 'captcha') }}
                 </div>
             {% endif %}
 
-            <button class="button button--block" type="submit">Intră în cont</button>
+            <button class="button button--block" type="submit">Log in</button>
         </form>
 
-        <p class="form-footer">Nu ai cont? <a href="{{ url_for('auth.register') }}">Creează unul acum</a></p>
+        <p class="form-footer">No account yet? <a href="{{ url_for('auth.register') }}">Create one now</a></p>
     </div>
 </section>
 {% endblock %}

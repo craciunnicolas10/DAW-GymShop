@@ -85,9 +85,9 @@ def register_error_handlers(app):
     @app.errorhandler(HTTPException)
     def handle_http_error(error):
         messages = {
-            404: "Pagina căutată nu există.",
-            405: "Metoda folosită nu este permisă pentru această pagină.",
-            413: "Fișierul trimis este prea mare (maximum 12 MB).",
+            404: "The page you are looking for does not exist.",
+            405: "This method is not allowed for this page.",
+            413: "The uploaded file is too large (maximum 12 MB).",
         }
         return render_error(error.code, messages.get(error.code, error.description))
 
@@ -96,7 +96,7 @@ def register_error_handlers(app):
         if app.testing:
             raise error
         db.session.rollback()
-        message = "A apărut o eroare neașteptată. Te rugăm să încerci din nou."
+        message = "An unexpected error occurred. Please try again."
         return render_error(500, message, error=f"{type(error).__name__}: {error}")
 
 

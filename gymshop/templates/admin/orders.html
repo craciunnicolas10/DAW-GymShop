@@ -1,25 +1,25 @@
 {% extends "base.html" %}
 
-{% block title %}Administrare comenzi{% endblock %}
+{% block title %}Manage orders{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
-        <h1>Comenzi</h1>
+        <h1>Orders</h1>
     </header>
 
     {% with active = "admin.orders" %}{% include "admin/_nav.html" %}{% endwith %}
 
     <div class="table-wrapper">
         <table class="table table--responsive">
-            <caption>{{ orders | length }} comenzi</caption>
+            <caption>{{ orders | length }} orders</caption>
             <thead>
                 <tr>
-                    <th scope="col">Comandă</th>
-                    <th scope="col">Client</th>
-                    <th scope="col">Data</th>
-                    <th scope="col">Plată</th>
+                    <th scope="col">Order</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Payment</th>
                     <th scope="col" class="numeric">Total</th>
                     <th scope="col">Status</th>
                 </tr>
@@ -27,21 +27,21 @@
             <tbody>
                 {% for order in orders %}
                     <tr>
-                        <td data-label="Comandă"><a href="{{ url_for('orders.show', order_id=order.id) }}">#{{ order.id }}</a></td>
-                        <td data-label="Client">{{ order.user.full_name }}<br><small class="text-muted">{{ order.user.email }}</small></td>
-                        <td data-label="Data">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                        <td data-label="Plată">{{ order.payment_label }}</td>
+                        <td data-label="Order"><a href="{{ url_for('orders.show', order_id=order.id) }}">#{{ order.id }}</a></td>
+                        <td data-label="Customer">{{ order.user.full_name }}<br><small class="text-muted">{{ order.user.email }}</small></td>
+                        <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                        <td data-label="Payment">{{ order.payment_label }}</td>
                         <td data-label="Total" class="numeric">{{ order.total | price }}</td>
                         <td data-label="Status">
                             <form class="quantity-form" method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
                                 {{ csrf_field() }}
-                                <label class="visually-hidden" for="status-{{ order.id }}">Status comanda #{{ order.id }}</label>
+                                <label class="visually-hidden" for="status-{{ order.id }}">Status of order #{{ order.id }}</label>
                                 <select id="status-{{ order.id }}" name="status">
                                     {% for status, label in statuses.items() %}
                                         <option value="{{ status }}" {{ 'selected' if order.status == status }}>{{ label }}</option>
                                     {% endfor %}
                                 </select>
-                                <button class="button button--small button--dark" type="submit">Salvează</button>
+                                <button class="button button--small button--dark" type="submit">Save</button>
                             </form>
                         </td>
                     </tr>

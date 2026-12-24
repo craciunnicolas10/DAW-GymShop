@@ -10,87 +10,85 @@ from .extensions import db
 from .models import Brand, Category, Order, OrderItem, Product, Role, User
 
 CATEGORIES = [
-    ("Creatină", "creatina", "Creatină monohidrat și creatină micronizată pentru forță și putere."),
-    ("Proteine", "proteine", "Proteine din zer, izolate și vegane pentru recuperare și masă musculară."),
-    ("Pre-Workout", "pre-workout", "Formule cu cofeină, beta-alanină și citrulină pentru antrenamente intense."),
-    ("Aminoacizi", "aminoacizi", "BCAA, EAA și glutamină pentru recuperare."),
-    ("Vitamine și minerale", "vitamine-si-minerale", "Multivitamine, magneziu, zinc și omega-3."),
+    ("Creatine", "creatine", "Creatine monohydrate and micronized creatine for strength and power."),
+    ("Protein", "protein", "Whey, isolate and vegan protein for recovery and muscle mass."),
+    ("Pre-Workout", "pre-workout", "Formulas with caffeine, beta-alanine and citrulline for intense training."),
+    ("Amino acids", "amino-acids", "BCAA, EAA and glutamine for recovery."),
+    ("Vitamins and minerals", "vitamins-and-minerals", "Multivitamins, magnesium, zinc and omega-3."),
 ]
 
 BRANDS = [
-    ("IronCore Nutrition", "România"),
-    ("PureForm Labs", "Germania"),
-    ("TitanFuel", "SUA"),
-    ("NordStrength", "Suedia"),
+    ("IronCore Nutrition", "Romania"),
+    ("PureForm Labs", "Germany"),
+    ("TitanFuel", "USA"),
+    ("NordStrength", "Sweden"),
 ]
 
 # (category slug, brand, name, slug, description, price, stock, grams, servings)
 PRODUCTS = [
     (
-        "creatina",
+        "creatine",
         "IronCore Nutrition",
-        "Creatină Monohidrat 300g",
-        "creatina-monohidrat-300g",
-        "Creatină monohidrat pură, micronizată, fără aditivi. 5g pe zi susțin creșterea forței și a performanței "
-        "la eforturi scurte și intense.",
+        "Creatine Monohydrate 300g",
+        "creatine-monohydrate-300g",
+        "Pure micronized creatine monohydrate, without additives. 5g per day supports strength and performance "
+        "in short and intense efforts.",
         89.99,
         50,
         300,
         60,
     ),
     (
-        "creatina",
+        "creatine",
         "PureForm Labs",
-        "Creatină Creapure 500g",
-        "creatina-creapure-500g",
-        "Creatină monohidrat Creapure® produsă în Germania, puritate de 99,9%. Se dizolvă ușor în apă "
-        "sau în shake-ul proteic.",
+        "Creatine Creapure 500g",
+        "creatine-creapure-500g",
+        "Creapure® creatine monohydrate made in Germany, 99.9% purity. Dissolves easily in water "
+        "or in your protein shake.",
         149.99,
         35,
         500,
         100,
     ),
     (
-        "creatina",
+        "creatine",
         "TitanFuel",
-        "Creatină HCl Capsule",
-        "creatina-hcl-capsule",
-        "Creatină hidroclorică în capsule, absorbție rapidă și fără balonare. Ideală pentru cei care preferă "
-        "capsulele.",
+        "Creatine HCl Capsules",
+        "creatine-hcl-capsules",
+        "Creatine hydrochloride in capsules, with fast absorption and no bloating. Ideal if you prefer capsules.",
         119.50,
         20,
         180,
         90,
     ),
     (
-        "proteine",
+        "protein",
         "IronCore Nutrition",
-        "Whey Protein Ciocolată 2kg",
-        "whey-protein-ciocolata-2kg",
-        "Concentrat de proteină din zer cu 24g proteină pe porție și gust intens de ciocolată. Perfectă după "
-        "antrenament.",
+        "Whey Protein Chocolate 2kg",
+        "whey-protein-chocolate-2kg",
+        "Whey protein concentrate with 24g of protein per serving and a rich chocolate taste. Perfect after training.",
         219.99,
         40,
         2000,
         66,
     ),
     (
-        "proteine",
+        "protein",
         "NordStrength",
-        "Whey Isolate Vanilie 1kg",
-        "whey-isolate-vanilie-1kg",
-        "Izolat de proteină din zer cu peste 90% proteină, aproape fără lactoză și grăsimi. Gust de vanilie bourbon.",
+        "Whey Isolate Vanilla 1kg",
+        "whey-isolate-vanilla-1kg",
+        "Whey protein isolate with over 90% protein, almost no lactose or fat. Bourbon vanilla taste.",
         189.00,
         25,
         1000,
         33,
     ),
     (
-        "proteine",
+        "protein",
         "PureForm Labs",
-        "Proteină Vegană Mix 750g",
-        "proteina-vegana-mix-750g",
-        "Amestec de proteină din mazăre și orez brun, profil complet de aminoacizi, potrivit pentru dietele vegane.",
+        "Vegan Protein Mix 750g",
+        "vegan-protein-mix-750g",
+        "Blend of pea and brown rice protein with a complete amino acid profile, suitable for vegan diets.",
         139.99,
         18,
         750,
@@ -99,9 +97,9 @@ PRODUCTS = [
     (
         "pre-workout",
         "TitanFuel",
-        "Pre-Workout Blast Fructe de pădure",
-        "pre-workout-blast-fructe-de-padure",
-        "Formulă pre-antrenament cu 200mg cofeină, beta-alanină și L-citrulină pentru energie, focus și pump.",
+        "Pre-Workout Blast Forest Fruits",
+        "pre-workout-blast-forest-fruits",
+        "Pre-workout formula with 200mg of caffeine, beta-alanine and L-citrulline for energy, focus and pump.",
         129.99,
         30,
         390,
@@ -110,53 +108,53 @@ PRODUCTS = [
     (
         "pre-workout",
         "NordStrength",
-        "Pump Fără Stimulente",
-        "pump-fara-stimulente",
-        "Pre-workout fără cofeină, cu citrulină malat și nitrați din sfeclă. Potrivit pentru antrenamentele de seară.",
+        "Pump Stimulant-Free",
+        "pump-stimulant-free",
+        "Caffeine-free pre-workout with citrulline malate and beetroot nitrates. Suitable for evening training.",
         109.99,
         0,
         350,
         25,
     ),
     (
-        "aminoacizi",
+        "amino-acids",
         "IronCore Nutrition",
-        "BCAA 2:1:1 Lămâie 400g",
-        "bcaa-211-lamaie-400g",
-        "Aminoacizi cu catenă ramificată în raport 2:1:1, cu electroliți. Gust răcoritor de lămâie.",
+        "BCAA 2:1:1 Lemon 400g",
+        "bcaa-211-lemon-400g",
+        "Branched-chain amino acids in a 2:1:1 ratio, with electrolytes. Refreshing lemon taste.",
         99.99,
         45,
         400,
         40,
     ),
     (
-        "aminoacizi",
+        "amino-acids",
         "PureForm Labs",
         "EAA Complex Mango",
         "eaa-complex-mango",
-        "Toți cei 9 aminoacizi esențiali într-o formulă cu absorbție rapidă, ideală în timpul antrenamentului.",
+        "All 9 essential amino acids in a fast-absorbing formula, ideal during training.",
         114.99,
         22,
         300,
         30,
     ),
     (
-        "vitamine-si-minerale",
+        "vitamins-and-minerals",
         "NordStrength",
-        "Magneziu Bisglicinat 120 Capsule",
-        "magneziu-bisglicinat-120-capsule",
-        "Magneziu chelat cu biodisponibilitate ridicată, sprijină funcția musculară și reduce oboseala.",
+        "Magnesium Bisglycinate 120 Capsules",
+        "magnesium-bisglycinate-120-capsules",
+        "Chelated magnesium with high bioavailability, supports muscle function and reduces fatigue.",
         59.99,
         60,
         150,
         120,
     ),
     (
-        "vitamine-si-minerale",
+        "vitamins-and-minerals",
         "TitanFuel",
-        "Omega-3 Ulei de Pește 90 Capsule",
-        "omega-3-ulei-de-peste-90-capsule",
-        "Ulei de pește purificat cu EPA și DHA, susține sănătatea inimii și a articulațiilor.",
+        "Omega-3 Fish Oil 90 Capsules",
+        "omega-3-fish-oil-90-capsules",
+        "Purified fish oil with EPA and DHA, supports heart and joint health.",
         69.99,
         38,
         140,
@@ -169,9 +167,9 @@ def seed_database():
     admin_role = Role(name=Role.ADMIN)
     customer_role = Role(name=Role.CUSTOMER)
 
-    admin = User(full_name="Administrator GymShop", email="admin@gymshop.test", role=admin_role)
+    admin = User(full_name="GymShop Administrator", email="admin@gymshop.test", role=admin_role)
     admin.set_password("Admin123!")
-    customer = User(full_name="Andrei Popescu", email="client@gymshop.test", role=customer_role)
+    customer = User(full_name="John Smith", email="client@gymshop.test", role=customer_role)
     customer.set_password("Client123!")
 
     categories = {slug: Category(name=name, slug=slug, description=text) for name, slug, text in CATEGORIES}
@@ -195,13 +193,13 @@ def seed_database():
     delivered_order = Order(
         user=customer,
         status="delivered",
-        shipping_address="Str. Exemplu nr. 10, București",
+        shipping_address="10 Example Street, Bucharest",
         phone="0712345678",
         created_at=datetime(2026, 10, 2, 14, 25),
     )
     delivered_order.items = [
-        OrderItem(product=products["creatina-monohidrat-300g"], quantity=2, unit_price=89.99),
-        OrderItem(product=products["whey-protein-ciocolata-2kg"], quantity=1, unit_price=219.99),
+        OrderItem(product=products["creatine-monohydrate-300g"], quantity=2, unit_price=89.99),
+        OrderItem(product=products["whey-protein-chocolate-2kg"], quantity=1, unit_price=219.99),
     ]
 
     db.session.add_all([admin, customer, *categories.values(), *brands.values(), *products.values()])

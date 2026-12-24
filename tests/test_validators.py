@@ -8,7 +8,7 @@ from gymshop.validators import FormValidator
 
 
 def test_required_fails_for_empty_or_blank_values():
-    validator = FormValidator({"name": "   "}).required("name", "Nume").required("email", "Email")
+    validator = FormValidator({"name": "   "}).required("name", "Name").required("email", "Email")
     assert set(validator.errors) == {"name", "email"}
 
 
@@ -21,9 +21,9 @@ def test_valid_data_passes():
         FormValidator({"email": "client@gymshop.test", "password": "Secret123", "confirm": "Secret123", "stock": "15"})
         .required("email", "Email")
         .email("email", "Email")
-        .min_length("password", "Parolă", 8)
-        .matches("confirm", "password", "Confirmare")
-        .integer("stock", "Stoc", 0, 100)
+        .min_length("password", "Password", 8)
+        .matches("confirm", "password", "Confirmation")
+        .integer("stock", "Stock", 0, 100)
     )
     assert validator.is_valid()
 
@@ -36,20 +36,20 @@ def test_integer_rule_checks_range_and_format():
 
 def test_number_rule_rejects_values_that_are_not_real_prices():
     for value in ("nan", "inf", "-5", "abc"):
-        assert not FormValidator({"price": value}).number("price", "Preț", 0.01).is_valid()
-    assert FormValidator({"price": "49.90"}).number("price", "Preț", 0.01).is_valid()
+        assert not FormValidator({"price": value}).number("price", "Price", 0.01).is_valid()
+    assert FormValidator({"price": "49.90"}).number("price", "Price", 0.01).is_valid()
 
 
 def test_validate_raises_exception_with_errors():
     with pytest.raises(ValidationError) as error:
-        FormValidator({"price": "-5"}).number("price", "Preț", 0.01).validate()
+        FormValidator({"price": "-5"}).number("price", "Price", 0.01).validate()
     assert error.value.status_code == 422
     assert "price" in error.value.errors
 
 
-def test_slugify_removes_romanian_letters_and_symbols():
-    assert slugify("Creatină Monohidrat 300g") == "creatina-monohidrat-300g"
-    assert slugify("  Ștrudel -- Țară!! ") == "strudel-tara"
+def test_slugify_removes_accents_and_symbols():
+    assert slugify("Creatine Monohydrate 300g") == "creatine-monohydrate-300g"
+    assert slugify("  Café -- Crème!! ") == "cafe-creme"
 
 
 def test_only_local_redirects_are_safe():

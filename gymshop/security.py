@@ -50,12 +50,12 @@ SECURITY_HEADERS = {
 
 class CsrfError(AppError):
     status_code = 400
-    default_message = "Formularul a expirat sau nu este valid. Reîncarcă pagina și încearcă din nou."
+    default_message = "The form has expired or is not valid. Reload the page and try again."
 
 
 class TooManyRequestsError(AppError):
     status_code = 429
-    default_message = "Prea multe cereri. Te rugăm să aștepți un minut și să încerci din nou."
+    default_message = "Too many requests. Please wait a minute and try again."
 
 
 class RateLimiter:
@@ -116,7 +116,7 @@ def register_security(app):
     def block_suspicious_paths():
         if is_blocked_path(request.path):
             log_activity("SUSPICIOUS_REQUEST", level=WARNING, path=request.path)
-            raise NotFoundError("Pagina căutată nu există.")
+            raise NotFoundError("The page you are looking for does not exist.")
 
     @app.before_request
     def limit_requests():

@@ -13,9 +13,8 @@ from .extensions import db
 
 
 def format_price(amount):
-    """89.99 -> '89,99 lei' (Romanian number format)."""
-    formatted = f"{amount:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")
-    return f"{formatted} lei"
+    """1234.5 -> '1,234.50 RON'."""
+    return f"{amount:,.2f} RON"
 
 
 class BaseModel(db.Model):
@@ -127,16 +126,16 @@ class Order(BaseModel):
     __tablename__ = "orders"
 
     STATUS_LABELS = {
-        "pending": "În așteptare",
-        "paid": "Plătită",
-        "processing": "În procesare",
-        "shipped": "Expediată",
-        "delivered": "Livrată",
-        "cancelled": "Anulată",
+        "pending": "Pending",
+        "paid": "Paid",
+        "processing": "Processing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
     }
     PAYMENT_CASH = "cash"
     PAYMENT_CARD = "card"
-    PAYMENT_LABELS = {PAYMENT_CASH: "Ramburs la livrare", PAYMENT_CARD: "Card online (Stripe)"}
+    PAYMENT_LABELS = {PAYMENT_CASH: "Cash on delivery", PAYMENT_CARD: "Online card (Stripe)"}
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="pending")

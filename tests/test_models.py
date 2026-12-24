@@ -5,9 +5,9 @@ import pytest
 from gymshop.models import Order, OrderItem, Product, Role, User, format_price
 
 
-def test_format_price_uses_romanian_format():
-    assert format_price(1234.5) == "1.234,50 lei"
-    assert format_price(89.99) == "89,99 lei"
+def test_format_price_adds_separators_and_currency():
+    assert format_price(1234.5) == "1,234.50 RON"
+    assert format_price(89.99) == "89.99 RON"
 
 
 def test_product_stock_status():
@@ -28,7 +28,7 @@ def test_order_total_is_calculated_from_items():
     order = Order(status="pending")
     order.items = [OrderItem(quantity=2, unit_price=89.99), OrderItem(quantity=1, unit_price=219.99)]
     assert order.total == pytest.approx(399.97)
-    assert order.status_label == "În așteptare"
+    assert order.status_label == "Pending"
 
 
 def test_user_password_is_hashed_and_checked():

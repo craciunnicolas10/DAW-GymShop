@@ -1,43 +1,43 @@
 {% extends "base.html" %}
 {% from "macros.html" import status_badge %}
 
-{% block title %}Comenzile mele{% endblock %}
+{% block title %}My orders{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
-        <h1>Comenzile mele</h1>
+        <h1>My orders</h1>
     </header>
 
     {% if not orders %}
         <div class="empty-state">
-            <p>Nu ai plasat încă nicio comandă.</p>
-            <a class="button" href="{{ url_for('products.index') }}">Începe cumpărăturile</a>
+            <p>You have not placed any orders yet.</p>
+            <a class="button" href="{{ url_for('products.index') }}">Start shopping</a>
         </div>
     {% else %}
         <div class="table-wrapper">
             <table class="table table--responsive">
-                <caption>Istoricul comenzilor</caption>
+                <caption>Order history</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Comandă</th>
-                        <th scope="col">Data</th>
-                        <th scope="col">Plată</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Payment</th>
                         <th scope="col">Status</th>
                         <th scope="col" class="numeric">Total</th>
-                        <th scope="col"><span class="visually-hidden">Detalii</span></th>
+                        <th scope="col"><span class="visually-hidden">Details</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for order in orders %}
                         <tr>
-                            <td data-label="Comandă">#{{ order.id }}</td>
-                            <td data-label="Data">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                            <td data-label="Plată">{{ order.payment_label }}</td>
+                            <td data-label="Order">#{{ order.id }}</td>
+                            <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                            <td data-label="Payment">{{ order.payment_label }}</td>
                             <td data-label="Status">{{ status_badge(order) }}</td>
                             <td data-label="Total" class="numeric">{{ order.total | price }}</td>
-                            <td><a href="{{ url_for('orders.show', order_id=order.id) }}">Vezi comanda #{{ order.id }}</a></td>
+                            <td><a href="{{ url_for('orders.show', order_id=order.id) }}">View order #{{ order.id }}</a></td>
                         </tr>
                     {% endfor %}
                 </tbody>

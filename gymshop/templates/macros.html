@@ -13,9 +13,9 @@
     <article class="product-card">
         <div class="product-card__badges">
             {% if not product.is_in_stock %}
-                <span class="badge badge--danger">Stoc epuizat</span>
+                <span class="badge badge--danger">Out of stock</span>
             {% elif product.is_low_stock %}
-                <span class="badge badge--warning">Ultimele bucăți</span>
+                <span class="badge badge--warning">Last items</span>
             {% endif %}
         </div>
         <a class="product-card__image" href="{{ product_url }}" tabindex="-1" aria-hidden="true">
@@ -31,7 +31,7 @@
                         {{ csrf_field() }}
                         <input type="hidden" name="product_id" value="{{ product.id }}">
                         <input type="hidden" name="quantity" value="1">
-                        <button class="button button--small" type="submit" aria-label="Adaugă {{ product.name }} în coș">În coș</button>
+                        <button class="button button--small" type="submit" aria-label="Add {{ product.name }} to cart">Add to cart</button>
                     </form>
                 {% endif %}
             </div>

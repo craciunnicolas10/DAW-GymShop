@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% from "macros.html" import product_card %}
 
-{% block title %}{{ active_category.name if active_category else "Toate produsele" }}{% endblock %}
-{% block description %}{{ active_category.description if active_category else "Descoperă toate suplimentele GymShop: creatină, proteine, pre-workout, aminoacizi și vitamine, cu livrare rapidă." }}{% endblock %}
+{% block title %}{{ active_category.name if active_category else "All products" }}{% endblock %}
+{% block description %}{{ active_category.description if active_category else "Discover all GymShop supplements: creatine, protein, pre-workout, amino acids and vitamins, with fast delivery." }}{% endblock %}
 {% block canonical %}{{ url_for('products.index', category=active_category.slug, _external=True) if active_category else url_for('products.index', _external=True) }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
         <ol class="breadcrumbs">
-            <li><a href="{{ url_for('main.home') }}">Acasă</a></li>
-            <li><a href="{{ url_for('products.index') }}">Produse</a></li>
+            <li><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li><a href="{{ url_for('products.index') }}">Products</a></li>
             {% if active_category %}<li>{{ active_category.name }}</li>{% endif %}
         </ol>
-        <h1>{{ active_category.name if active_category else "Toate produsele" }}</h1>
+        <h1>{{ active_category.name if active_category else "All products" }}</h1>
         {% if active_category %}<p class="text-muted">{{ active_category.description }}</p>{% endif %}
     </header>
 
     <div class="catalog-layout">
-        <aside class="filters" aria-label="Filtre produse">
-            <h2>Categorii</h2>
+        <aside class="filters" aria-label="Product filters">
+            <h2>Categories</h2>
             <ul class="category-list">
-                <li><a class="{{ 'is-active' if not active_category }}" href="{{ url_for('products.index') }}">Toate</a></li>
+                <li><a class="{{ 'is-active' if not active_category }}" href="{{ url_for('products.index') }}">All</a></li>
                 {% for category in categories %}
                     <li>
                         <a class="{{ 'is-active' if active_category and active_category.id == category.id }}"
@@ -36,24 +36,24 @@
             <form method="get" action="{{ url_for('products.index') }}">
                 {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
                 <div class="form-group">
-                    <label for="search">Caută</label>
-                    <input type="search" id="search" name="search" value="{{ search }}" placeholder="ex. creatină" maxlength="100">
+                    <label for="search">Search</label>
+                    <input type="search" id="search" name="search" value="{{ search }}" placeholder="e.g. creatine" maxlength="100">
                 </div>
                 <div class="form-group">
-                    <label for="sort">Sortează</label>
+                    <label for="sort">Sort by</label>
                     <select id="sort" name="sort">
                         {% for value, label in sort_labels.items() %}
                             <option value="{{ value }}" {{ 'selected' if sort == value }}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <button class="button button--dark button--block" type="submit">Aplică filtrele</button>
+                <button class="button button--dark button--block" type="submit">Apply filters</button>
             </form>
         </aside>
 
-        <section aria-label="Lista de produse">
+        <section aria-label="Product list">
             <div class="results-bar">
-                <span>{{ products | length }} produse găsite{% if search %} pentru „{{ search }}”{% endif %}</span>
+                <span>{{ products | length }} product{{ "s" if products | length != 1 }} found{% if search %} for "{{ search }}"{% endif %}</span>
             </div>
 
             {% if products %}
@@ -62,8 +62,8 @@
                 </div>
             {% else %}
                 <div class="empty-state">
-                    <p>Nu am găsit produse care să corespundă căutării.</p>
-                    <a class="button button--outline" href="{{ url_for('products.index') }}">Vezi toate produsele</a>
+                    <p>No products match your search.</p>
+                    <a class="button button--outline" href="{{ url_for('products.index') }}">View all products</a>
                 </div>
             {% endif %}
         </section>

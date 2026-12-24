@@ -3,7 +3,7 @@
 from gymshop.extensions import db
 from gymshop.models import Order, Product
 
-ADDRESS = {"shipping_address": "Str. Testului nr. 1, București", "phone": "0712345678"}
+ADDRESS = {"shipping_address": "1 Test Street, Bucharest", "phone": "0712345678"}
 
 
 def add_to_cart(client, product_id=1, quantity=2):
@@ -12,21 +12,21 @@ def add_to_cart(client, product_id=1, quantity=2):
 
 def test_add_update_and_remove_cart_products(client, read_log):
     add_to_cart(client)
-    assert "Creatină Monohidrat 300g" in client.get("/cart/").get_data(as_text=True)
+    assert "Creatine Monohydrate 300g" in client.get("/cart/").get_data(as_text=True)
 
     client.post("/cart/update", data={"product_id": 1, "quantity": 5})
     with client.session_transaction() as session:
         assert session["cart"] == {"1": 5}
 
     client.post("/cart/remove", data={"product_id": 1})
-    assert "Coșul tău este gol" in client.get("/cart/").get_data(as_text=True)
+    assert "Your cart is empty" in client.get("/cart/").get_data(as_text=True)
     assert "| CART_ADD |" in read_log()
 
 
 def test_product_out_of_stock_can_not_be_added(client):
-    product = Product.query.filter_by(slug="pump-fara-stimulente").one()  # seeded with stock 0
+    product = Product.query.filter_by(slug="pump-stimulant-free").one()  # seeded with stock 0
     response = client.post("/cart/add", data={"product_id": product.id, "quantity": 1}, follow_redirects=True)
-    assert "nu mai este în stoc" in response.get_data(as_text=True)
+    assert "is out of stock" in response.get_data(as_text=True)
 
 
 def test_checkout_requires_login(client):
@@ -82,4 +82,4 @@ def test_card_order_redirects_to_stripe_and_is_marked_paid(app, client, login, r
 def test_order_history_lists_own_orders(client, login):
     login()
     page = client.get("/orders").get_data(as_text=True)
-    assert "Vezi comanda #1" in page
+    assert "View order #1" in page

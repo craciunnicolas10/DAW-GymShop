@@ -13,7 +13,7 @@ from gymshop.services.payment import PaymentGateway, StripePaymentGateway
 @pytest.fixture
 def order():
     order = Order(id=7, user=User(email="client@gymshop.test"))
-    order.items = [OrderItem(product=Product(name="Creatină"), quantity=2, unit_price=89.99)]
+    order.items = [OrderItem(product=Product(name="Creatine"), quantity=2, unit_price=89.99)]
     return order
 
 
@@ -21,7 +21,7 @@ def test_stripe_gateway_implements_the_interface():
     assert isinstance(StripePaymentGateway("sk_test"), PaymentGateway)
 
 
-def test_create_checkout_sends_amounts_in_bani(monkeypatch, order):
+def test_create_checkout_sends_amounts_in_the_smallest_unit(monkeypatch, order):
     sent = {}
 
     def fake_create(**params):

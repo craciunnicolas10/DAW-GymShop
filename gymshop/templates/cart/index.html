@@ -1,52 +1,52 @@
 {% extends "base.html" %}
 
-{% block title %}Coșul meu{% endblock %}
+{% block title %}My cart{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header">
-        <h1>Coșul meu</h1>
+        <h1>My cart</h1>
     </header>
 
     {% if not lines %}
         <div class="empty-state">
-            <p>Coșul tău este gol.</p>
-            <a class="button" href="{{ url_for('products.index') }}">Descoperă produsele</a>
+            <p>Your cart is empty.</p>
+            <a class="button" href="{{ url_for('products.index') }}">Browse products</a>
         </div>
     {% else %}
         <div class="two-columns">
             <div class="table-wrapper">
                 <table class="table table--responsive cart-table">
-                    <caption>Produsele din coș</caption>
+                    <caption>Products in your cart</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Produs</th>
-                            <th scope="col" class="numeric">Preț</th>
-                            <th scope="col">Cantitate</th>
+                            <th scope="col">Product</th>
+                            <th scope="col" class="numeric">Price</th>
+                            <th scope="col">Quantity</th>
                             <th scope="col" class="numeric">Subtotal</th>
-                            <th scope="col"><span class="visually-hidden">Acțiuni</span></th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for line in lines %}
                             {% set product = line.product %}
                             <tr>
-                                <td data-label="Produs">
+                                <td data-label="Product">
                                     <a class="table-product" href="{{ url_for('products.show', slug=product.slug) }}">
                                         <img src="{{ url_for('static', filename=product.image) }}" alt="" width="56" height="56">
                                         <span>{{ product.name }}</span>
                                     </a>
                                 </td>
-                                <td data-label="Preț" class="numeric">{{ product.formatted_price }}</td>
-                                <td data-label="Cantitate">
+                                <td data-label="Price" class="numeric">{{ product.formatted_price }}</td>
+                                <td data-label="Quantity">
                                     <form class="quantity-form" method="post" action="{{ url_for('cart.update') }}">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="product_id" value="{{ product.id }}">
-                                        <label class="visually-hidden" for="quantity-{{ product.id }}">Cantitate</label>
+                                        <label class="visually-hidden" for="quantity-{{ product.id }}">Quantity</label>
                                         <input type="number" id="quantity-{{ product.id }}" name="quantity" value="{{ line.quantity }}"
                                                min="0" max="{{ [product.stock, 20] | min }}">
-                                        <button class="button button--small button--outline" type="submit">Actualizează</button>
+                                        <button class="button button--small button--outline" type="submit">Update</button>
                                     </form>
                                 </td>
                                 <td data-label="Subtotal" class="numeric">{{ line.subtotal | price }}</td>
@@ -54,7 +54,7 @@
                                     <form method="post" action="{{ url_for('cart.remove') }}">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="product_id" value="{{ product.id }}">
-                                        <button class="button button--small button--danger" type="submit">Elimină</button>
+                                        <button class="button button--small button--danger" type="submit">Remove</button>
                                     </form>
                                 </td>
                             </tr>
@@ -63,13 +63,13 @@
                 </table>
             </div>
 
-            <aside class="summary-box" aria-label="Sumar comandă">
-                <h2>Sumar</h2>
-                <div class="summary-row"><span>Produse</span><span>{{ total | price }}</span></div>
-                <div class="summary-row"><span>Livrare</span><span>Gratuită</span></div>
+            <aside class="summary-box" aria-label="Order summary">
+                <h2>Summary</h2>
+                <div class="summary-row"><span>Products</span><span>{{ total | price }}</span></div>
+                <div class="summary-row"><span>Delivery</span><span>Free</span></div>
                 <div class="summary-row summary-row--total"><span>Total</span><span>{{ total | price }}</span></div>
-                <a class="button button--block" href="{{ url_for('orders.checkout') }}">Finalizează comanda</a>
-                <p class="form-footer"><a href="{{ url_for('products.index') }}">Continuă cumpărăturile</a></p>
+                <a class="button button--block" href="{{ url_for('orders.checkout') }}">Proceed to checkout</a>
+                <p class="form-footer"><a href="{{ url_for('products.index') }}">Continue shopping</a></p>
             </aside>
         </div>
     {% endif %}

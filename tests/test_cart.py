@@ -47,7 +47,7 @@ def test_lines_and_total_use_database_prices(cart):
     cart.add(1, 2)
     cart.add(2, 1)
     cart.add(99, 1)  # this product does not exist any more
-    products = {1: Product(id=1, name="Creatină", price=89.99), 2: Product(id=2, name="Whey", price=219.99)}
+    products = {1: Product(id=1, name="Creatine", price=89.99), 2: Product(id=2, name="Whey", price=219.99)}
 
     lines = cart.lines(products)
 

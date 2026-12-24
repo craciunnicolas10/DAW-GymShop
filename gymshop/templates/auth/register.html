@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from "macros.html" import field_error, group_class %}
 
-{% block title %}Cont nou{% endblock %}
-{% block description %}Creează un cont gratuit GymShop și comandă suplimentele preferate.{% endblock %}
+{% block title %}New account{% endblock %}
+{% block description %}Create a free GymShop account and order your favourite supplements.{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
 {% block content %}
 {% set fields = [
-    ("full_name", "Nume complet", "text", "name"),
+    ("full_name", "Full name", "text", "name"),
     ("email", "Email", "email", "email"),
-    ("password", "Parolă", "password", "new-password"),
-    ("password_confirmation", "Confirmă parola", "password", "new-password"),
+    ("password", "Password", "password", "new-password"),
+    ("password_confirmation", "Confirm password", "password", "new-password"),
 ] %}
 <section class="container section">
     <div class="form-card">
-        <h1>Cont nou</h1>
-        <p class="text-muted">Creează un cont gratuit pentru a comanda suplimentele preferate.</p>
+        <h1>New account</h1>
+        <p class="text-muted">Create a free account to order your favourite supplements.</p>
 
         <form method="post" novalidate>
             {{ csrf_field() }}
@@ -25,25 +25,25 @@
                     <input type="{{ type }}" id="{{ name }}" name="{{ name }}" autocomplete="{{ autocomplete }}" required
                            value="{{ '' if type == 'password' else form.get(name, '') }}">
                     {% if name == "password" %}
-                        <span class="form-hint">Minimum 8 caractere, cel puțin o literă și o cifră.</span>
+                        <span class="form-hint">At least 8 characters, with at least one letter and one digit.</span>
                     {% endif %}
                     {{ field_error(errors, name) }}
                 </div>
             {% endfor %}
             {% if captcha_image %}
                 <div class="{{ group_class(errors, 'captcha') }}">
-                    <label for="captcha">Scrie caracterele din imagine</label>
-                    <img class="captcha-image" src="{{ captcha_image }}" alt="Cod CAPTCHA: caractere distorsionate" width="180" height="64">
+                    <label for="captcha">Type the characters from the image</label>
+                    <img class="captcha-image" src="{{ captcha_image }}" alt="CAPTCHA code: distorted characters" width="180" height="64">
                     <input type="text" id="captcha" name="captcha" autocomplete="off" autocapitalize="characters" maxlength="5" required>
-                    <span class="form-hint">Nu se ține cont de litere mari sau mici. Altă imagine: reîncarcă pagina.</span>
+                    <span class="form-hint">Upper or lower case does not matter. For another image, reload the page.</span>
                     {{ field_error(errors, 'captcha') }}
                 </div>
             {% endif %}
 
-            <button class="button button--block" type="submit">Creează contul</button>
+            <button class="button button--block" type="submit">Create account</button>
         </form>
 
-        <p class="form-footer">Ai deja cont? <a href="{{ url_for('auth.login') }}">Autentifică-te</a></p>
+        <p class="form-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
     </div>
 </section>
 {% endblock %}

@@ -2,6 +2,7 @@
 
 import re
 import secrets
+import unicodedata
 from functools import wraps
 from pathlib import Path
 
@@ -12,13 +13,12 @@ from .exceptions import ForbiddenError, ValidationError
 from .services.activity_logger import WARNING, ActivityLogger
 from .services.image_sanitizer import ImageSanitizer, UnsafeImageError
 
-ROMANIAN_LETTERS = str.maketrans("ăâîșşțţĂÂÎȘŞȚŢ", "aaissttAAISSTT")
-
 
 def slugify(text):
-    """'Creatină Monohidrat 300g' -> 'creatina-monohidrat-300g' (used in product URLs)."""
-    text = text.translate(ROMANIAN_LETTERS).lower()
-    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    """'Creatine Monohydrate 300g' -> 'creatine-monohydrate-300g' (used in product URLs)."""
+    # NFKD splits an accented letter into the plain letter and the accent; encode() then drops the accent.
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
 def client_ip():
@@ -68,7 +68,7 @@ def save_product_image(file):
     allowed = current_app.config["ALLOWED_IMAGE_EXTENSIONS"]
     if extension not in allowed:
         log_activity("UPLOAD_REJECTED", level=WARNING, file=file.filename, reason="extension")
-        raise ValidationError({"image": "Sunt acceptate doar imagini: " + ", ".join(sorted(allowed)) + "."})
+        raise ValidationError({"image": "Only these image types are accepted: " + ", ".join(sorted(allowed)) + "."})
 
     try:
         clean_data = ImageSanitizer().clean(file.read())

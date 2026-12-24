@@ -33,7 +33,7 @@ class StripePaymentGateway(PaymentGateway):
             {
                 "price_data": {
                     "currency": self.currency,
-                    "unit_amount": int(round(item.unit_price * 100)),  # Stripe works in bani (1/100 lei)
+                    "unit_amount": int(round(item.unit_price * 100)),  # Stripe needs the smallest unit: 89.99 -> 8999
                     "product_data": {"name": item.product.name},
                 },
                 "quantity": item.quantity,

@@ -32,8 +32,8 @@
 <div class="container">
     <header class="page-header">
         <ol class="breadcrumbs">
-            <li><a href="{{ url_for('main.home') }}">Acasă</a></li>
-            <li><a href="{{ url_for('products.index') }}">Produse</a></li>
+            <li><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li><a href="{{ url_for('products.index') }}">Products</a></li>
             <li><a href="{{ url_for('products.index', category=product.category.slug) }}">{{ product.category.name }}</a></li>
             <li>{{ product.name }}</li>
         </ol>
@@ -51,11 +51,11 @@
             <p class="price price--large">{{ product.formatted_price }}</p>
 
             {% if not product.is_in_stock %}
-                <p class="stock-status stock-status--out">Stoc epuizat</p>
+                <p class="stock-status stock-status--out">Out of stock</p>
             {% elif product.is_low_stock %}
-                <p class="stock-status stock-status--low">Doar {{ product.stock }} bucăți în stoc</p>
+                <p class="stock-status stock-status--low">Only {{ product.stock }} left in stock</p>
             {% else %}
-                <p class="stock-status stock-status--in">În stoc</p>
+                <p class="stock-status stock-status--in">In stock</p>
             {% endif %}
 
             <p>{{ product.description }}</p>
@@ -64,21 +64,21 @@
                 <form class="add-to-cart-form" method="post" action="{{ url_for('cart.add') }}">
                     {{ csrf_field() }}
                     <input type="hidden" name="product_id" value="{{ product.id }}">
-                    <label class="visually-hidden" for="quantity">Cantitate</label>
+                    <label class="visually-hidden" for="quantity">Quantity</label>
                     <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ [product.stock, 20] | min }}">
-                    <button class="button" type="submit">Adaugă în coș</button>
+                    <button class="button" type="submit">Add to cart</button>
                 </form>
             {% endif %}
 
             <div class="table-wrapper">
                 <table class="table">
-                    <caption>Specificații produs</caption>
+                    <caption>Product specifications</caption>
                     <tbody>
-                        <tr><th scope="row">Categorie</th><td>{{ product.category.name }}</td></tr>
+                        <tr><th scope="row">Category</th><td>{{ product.category.name }}</td></tr>
                         <tr><th scope="row">Brand</th><td>{{ product.brand.name }} ({{ product.brand.country }})</td></tr>
-                        <tr><th scope="row">Cantitate</th><td>{{ product.weight_grams ~ " g" if product.weight_grams else "-" }}</td></tr>
-                        <tr><th scope="row">Porții</th><td>{{ product.servings or "-" }}</td></tr>
-                        <tr><th scope="row">Preț / porție</th><td>{{ product.price_per_serving | price if product.price_per_serving else "-" }}</td></tr>
+                        <tr><th scope="row">Net weight</th><td>{{ product.weight_grams ~ " g" if product.weight_grams else "-" }}</td></tr>
+                        <tr><th scope="row">Servings</th><td>{{ product.servings or "-" }}</td></tr>
+                        <tr><th scope="row">Price / serving</th><td>{{ product.price_per_serving | price if product.price_per_serving else "-" }}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -87,7 +87,7 @@
 
     {% if related_products %}
         <section class="section" aria-labelledby="related-title">
-            <h2 id="related-title">Produse similare</h2>
+            <h2 id="related-title">Similar products</h2>
             <div class="product-grid">
                 {% for related in related_products %}{{ product_card(related) }}{% endfor %}
             </div>

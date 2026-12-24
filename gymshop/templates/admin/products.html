@@ -1,54 +1,54 @@
 {% extends "base.html" %}
 
-{% block title %}Administrare produse{% endblock %}
+{% block title %}Manage products{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="container">
     <header class="page-header section-header">
-        <h1>Produse</h1>
-        <a class="button" href="{{ url_for('admin.create_product') }}">+ Adaugă produs</a>
+        <h1>Products</h1>
+        <a class="button" href="{{ url_for('admin.create_product') }}">+ Add product</a>
     </header>
 
     {% with active = "admin.products" %}{% include "admin/_nav.html" %}{% endwith %}
 
     <div class="table-wrapper">
         <table class="table table--responsive">
-            <caption>{{ products | length }} produse în catalog</caption>
+            <caption>{{ products | length }} products in the catalog</caption>
             <thead>
                 <tr>
-                    <th scope="col">Produs</th>
-                    <th scope="col">Categorie</th>
+                    <th scope="col">Product</th>
+                    <th scope="col">Category</th>
                     <th scope="col">Brand</th>
-                    <th scope="col" class="numeric">Preț</th>
-                    <th scope="col" class="numeric">Stoc</th>
-                    <th scope="col">Acțiuni</th>
+                    <th scope="col" class="numeric">Price</th>
+                    <th scope="col" class="numeric">Stock</th>
+                    <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for product in products %}
                     <tr>
-                        <td data-label="Produs">
+                        <td data-label="Product">
                             <a class="table-product" href="{{ url_for('products.show', slug=product.slug) }}">
                                 <img src="{{ url_for('static', filename=product.image) }}" alt="" width="56" height="56" loading="lazy">
                                 <span>{{ product.name }}</span>
                             </a>
                         </td>
-                        <td data-label="Categorie">{{ product.category.name }}</td>
+                        <td data-label="Category">{{ product.category.name }}</td>
                         <td data-label="Brand">{{ product.brand.name }}</td>
-                        <td data-label="Preț" class="numeric">{{ product.formatted_price }}</td>
-                        <td data-label="Stoc" class="numeric">
+                        <td data-label="Price" class="numeric">{{ product.formatted_price }}</td>
+                        <td data-label="Stock" class="numeric">
                             {% if not product.is_in_stock %}<span class="badge badge--danger">0</span>
                             {% elif product.is_low_stock %}<span class="badge badge--warning">{{ product.stock }}</span>
                             {% else %}{{ product.stock }}{% endif %}
                         </td>
-                        <td data-label="Acțiuni">
+                        <td data-label="Actions">
                             <div class="table-actions">
-                                <a class="button button--small button--outline" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Editează</a>
+                                <a class="button button--small button--outline" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Edit</a>
                                 <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}"
-                                      data-confirm="Sigur vrei să ștergi produsul „{{ product.name }}”?">
+                                      data-confirm="Are you sure you want to delete '{{ product.name }}'?">
                                     {{ csrf_field() }}
-                                    <button class="button button--small button--danger" type="submit">Șterge</button>
+                                    <button class="button button--small button--danger" type="submit">Delete</button>
                                 </form>
                             </div>
                         </td>

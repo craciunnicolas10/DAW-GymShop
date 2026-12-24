@@ -17,11 +17,11 @@ class Cart:
     def add(self, product_id, quantity=1, available_stock=None):
         """Add a product (or increase its quantity) and return the new quantity."""
         if quantity < 1:
-            raise ValueError("Cantitatea trebuie să fie cel puțin 1.")
+            raise ValueError("The quantity must be at least 1.")
 
         limit = self._limit(available_stock)
         if limit < 1:
-            raise ValueError("Produsul nu mai este în stoc.")
+            raise ValueError("This product is out of stock.")
 
         new_quantity = min(self.get_quantity(product_id) + quantity, limit)
         self.items[str(product_id)] = new_quantity

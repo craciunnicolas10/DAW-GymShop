@@ -48,15 +48,15 @@ class ImageSanitizer:
             with Image.open(io.BytesIO(data)) as image:
                 image_format = image.format
                 if image_format not in ALLOWED_FORMATS:
-                    raise UnsafeImageError("Fișierul nu este o imagine JPG, PNG sau WebP.")
+                    raise UnsafeImageError("The file is not a JPG, PNG or WebP image.")
                 if image.width * image.height > MAX_PIXELS:
-                    raise UnsafeImageError("Imaginea are o rezoluție prea mare.")
+                    raise UnsafeImageError("The image resolution is too large.")
                 image.load()
                 if has_hidden_trailing_data(data, image_format):
-                    raise UnsafeImageError("Imaginea conține date ascunse și a fost respinsă.")
+                    raise UnsafeImageError("The image contains hidden data and was rejected.")
                 return self._redraw(image)
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError) as error:
-            raise UnsafeImageError("Fișierul nu este o imagine validă.") from error
+            raise UnsafeImageError("The file is not a valid image.") from error
 
     @staticmethod
     def _redraw(image):

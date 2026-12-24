@@ -34,13 +34,13 @@ def allowed_payment_methods():
 def validate_checkout(form):
     (
         FormValidator(form)
-        .required("shipping_address", "Adresă de livrare")
-        .min_length("shipping_address", "Adresă de livrare", 10)
-        .max_length("shipping_address", "Adresă de livrare", 255)
-        .required("phone", "Telefon")
-        .pattern("phone", r"(\+4)?07\d{8}", "Introdu un număr de telefon mobil valid (ex. 0712345678).")
-        .required("payment_method", "Metodă de plată")
-        .choice("payment_method", "Metodă de plată", allowed_payment_methods())
+        .required("shipping_address", "Delivery address")
+        .min_length("shipping_address", "Delivery address", 10)
+        .max_length("shipping_address", "Delivery address", 255)
+        .required("phone", "Phone")
+        .pattern("phone", r"(\+4)?07\d{8}", "Enter a valid mobile phone number (e.g. 0712345678).")
+        .required("payment_method", "Payment method")
+        .choice("payment_method", "Payment method", allowed_payment_methods())
         .validate()
     )
 
@@ -60,10 +60,10 @@ def render_checkout(lines, errors=None, form=None, status=200):
 
 def find_own_order(order_id):
     """Authorization: a customer sees only his own orders, the admin sees all of them."""
-    order = OrderRepository().get_or_fail(order_id, "Comanda nu există.")
+    order = OrderRepository().get_or_fail(order_id, "This order does not exist.")
     if not order.belongs_to(current_user) and not current_user.is_admin:
         log_activity("ACCESS_DENIED", level=WARNING, order_id=order_id)
-        raise ForbiddenError("Nu ai acces la această comandă.")
+        raise ForbiddenError("You do not have access to this order.")
     return order
 
 
@@ -85,7 +85,7 @@ def start_card_payment(order):
 def checkout():
     lines = cart_lines()
     if not lines:
-        flash("Coșul este gol. Adaugă produse înainte de a finaliza comanda.", "info")
+        flash("Your cart is empty. Add products before checkout.", "info")
         return redirect(url_for("cart.index"))
 
     if request.method == "GET":
@@ -110,10 +110,10 @@ def checkout():
         try:
             return start_card_payment(order)
         except PaymentError as error:
-            flash(f"Comanda #{order.id} a fost salvată, dar plata nu a putut fi pornită: {error.message}", "error")
+            flash(f"Order #{order.id} was saved, but the payment could not be started: {error.message}", "error")
             return redirect(url_for("orders.show", order_id=order.id))
 
-    flash(f"Comanda #{order.id} a fost plasată cu succes. Îți mulțumim!", "success")
+    flash(f"Order #{order.id} was placed successfully. Thank you!", "success")
     return redirect(url_for("orders.show", order_id=order.id))
 
 
@@ -123,7 +123,7 @@ def pay(order_id):
     """Retry the card payment for an order that is still unpaid."""
     order = find_own_order(order_id)
     if not order.awaits_card_payment or payment_gateway() is None:
-        flash("Această comandă nu mai poate fi plătită online.", "error")
+        flash("This order can no longer be paid online.", "error")
         return redirect(url_for("orders.show", order_id=order.id))
     return start_card_payment(order)
 
@@ -138,10 +138,10 @@ def payment_success(order_id):
     if order.awaits_card_payment and session_id == order.stripe_session_id and payment_gateway().is_paid(session_id):
         OrderRepository().update_status(order, "paid")
         log_activity("PAYMENT_SUCCESS", order_id=order.id, total=order.total)
-        flash(f"Plata pentru comanda #{order.id} a fost confirmată. Îți mulțumim!", "success")
+        flash(f"The payment for order #{order.id} was confirmed. Thank you!", "success")
     elif order.status != "paid":
         log_activity("PAYMENT_NOT_CONFIRMED", level=WARNING, order_id=order.id)
-        flash("Plata nu a fost confirmată încă.", "error")
+        flash("The payment is not confirmed yet.", "error")
 
     return redirect(url_for("orders.show", order_id=order.id))
 
@@ -151,7 +151,7 @@ def payment_success(order_id):
 def payment_cancel(order_id):
     order = find_own_order(order_id)
     log_activity("PAYMENT_CANCELLED", level=WARNING, order_id=order.id)
-    flash("Plata a fost anulată. Poți încerca din nou din pagina comenzii.", "info")
+    flash("The payment was cancelled. You can try again from the order page.", "info")
     return redirect(url_for("orders.show", order_id=order.id))
 
 

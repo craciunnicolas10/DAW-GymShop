@@ -3,7 +3,7 @@
 
 class AppError(Exception):
     status_code = 500
-    default_message = "A apărut o eroare neașteptată."
+    default_message = "An unexpected error occurred."
 
     def __init__(self, message=None):
         super().__init__(message or self.default_message)
@@ -12,19 +12,19 @@ class AppError(Exception):
 
 class NotFoundError(AppError):
     status_code = 404
-    default_message = "Pagina căutată nu există."
+    default_message = "The page you are looking for does not exist."
 
 
 class ForbiddenError(AppError):
     status_code = 403
-    default_message = "Nu ai drepturi pentru a accesa această pagină."
+    default_message = "You do not have permission to view this page."
 
 
 class ValidationError(AppError):
     """Invalid form data. Keeps one error message per field."""
 
     status_code = 422
-    default_message = "Datele introduse nu sunt valide."
+    default_message = "The submitted data is not valid."
 
     def __init__(self, errors, message=None):
         super().__init__(message)
@@ -33,4 +33,4 @@ class ValidationError(AppError):
 
 class PaymentError(AppError):
     status_code = 502
-    default_message = "Plata nu a putut fi procesată. Te rugăm să încerci din nou."
+    default_message = "The payment could not be processed. Please try again."

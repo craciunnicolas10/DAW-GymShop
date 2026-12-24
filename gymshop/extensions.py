@@ -11,7 +11,7 @@ db = SQLAlchemy()
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
-login_manager.login_message = "Te rugăm să te autentifici pentru a continua."
+login_manager.login_message = "Please log in to continue."
 login_manager.login_message_category = "info"
 login_manager.session_protection = "strong"  # the login is dropped if the session is used from another browser
 

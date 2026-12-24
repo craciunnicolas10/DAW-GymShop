@@ -6,10 +6,10 @@ from gymshop.extensions import db
 from gymshop.models import Order, Product
 
 NEW_PRODUCT = {
-    "name": "Creatină Test 250g",
+    "name": "Creatine Test 250g",
     "category_id": "1",
     "brand_id": "1",
-    "description": "Produs creat automat de testele aplicației.",
+    "description": "Product created automatically by the tests.",
     "price": "49.90",
     "stock": "5",
 }
@@ -32,8 +32,8 @@ def test_admin_creates_edits_and_deletes_product(client, login, read_log):
     login("admin@gymshop.test", "Admin123!")
 
     client.post("/admin/products/new", data=NEW_PRODUCT)
-    product = Product.query.filter_by(slug="creatina-test-250g").one()
-    assert client.get("/products/creatina-test-250g").status_code == 200
+    product = Product.query.filter_by(slug="creatine-test-250g").one()
+    assert client.get("/products/creatine-test-250g").status_code == 200
 
     client.post(f"/admin/products/{product.id}/edit", data={**NEW_PRODUCT, "price": "39.90", "stock": "12"})
     assert (db.session.get(Product, product.id).price, db.session.get(Product, product.id).stock) == (39.90, 12)
@@ -54,7 +54,7 @@ def test_invalid_product_form_shows_errors(client, login):
 def test_product_with_orders_can_not_be_deleted(client, login):
     login("admin@gymshop.test", "Admin123!")
     response = client.post("/admin/products/1/delete", follow_redirects=True)
-    assert "apare în comenzi" in response.get_data(as_text=True)
+    assert "appears in orders" in response.get_data(as_text=True)
     assert db.session.get(Product, 1) is not None
 
 

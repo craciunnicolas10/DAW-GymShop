@@ -20,24 +20,24 @@ class FormValidator:
 
     def required(self, field, label):
         if self.value(field) == "":
-            self._add_error(field, f"Câmpul „{label}” este obligatoriu.")
+            self._add_error(field, f"The '{label}' field is required.")
         return self
 
     def email(self, field, label):
         value = self.value(field)
         if value and not EMAIL_PATTERN.match(value):
-            self._add_error(field, f"„{label}” nu este o adresă de email validă.")
+            self._add_error(field, f"'{label}' is not a valid email address.")
         return self
 
     def min_length(self, field, label, minimum):
         value = self.value(field)
         if value and len(value) < minimum:
-            self._add_error(field, f"„{label}” trebuie să aibă cel puțin {minimum} caractere.")
+            self._add_error(field, f"'{label}' must have at least {minimum} characters.")
         return self
 
     def max_length(self, field, label, maximum):
         if len(self.value(field)) > maximum:
-            self._add_error(field, f"„{label}” poate avea cel mult {maximum} caractere.")
+            self._add_error(field, f"'{label}' can have at most {maximum} characters.")
         return self
 
     def number(self, field, label, minimum=0, maximum=1_000_000):
@@ -49,18 +49,18 @@ class FormValidator:
         except ValueError:
             is_allowed = False
         if not is_allowed:
-            self._add_error(field, f"„{label}” trebuie să fie un număr între {minimum} și {maximum}.")
+            self._add_error(field, f"'{label}' must be a number between {minimum} and {maximum}.")
         return self
 
     def integer(self, field, label, minimum=0, maximum=1_000_000):
         value = self.value(field)
         if value and (not value.isdecimal() or not minimum <= int(value) <= maximum):
-            self._add_error(field, f"„{label}” trebuie să fie un număr întreg între {minimum} și {maximum}.")
+            self._add_error(field, f"'{label}' must be a whole number between {minimum} and {maximum}.")
         return self
 
     def matches(self, field, other_field, label):
         if self.value(field) != self.value(other_field):
-            self._add_error(field, f"„{label}” nu coincide.")
+            self._add_error(field, f"'{label}' does not match.")
         return self
 
     def pattern(self, field, regex, message):
@@ -72,7 +72,7 @@ class FormValidator:
     def choice(self, field, label, allowed_values):
         value = self.value(field)
         if value and value not in allowed_values:
-            self._add_error(field, f"Valoarea aleasă pentru „{label}” nu este permisă.")
+            self._add_error(field, f"The value chosen for '{label}' is not allowed.")
         return self
 
     def is_valid(self):

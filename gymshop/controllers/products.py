@@ -9,10 +9,10 @@ from ..repositories import CategoryRepository, ProductRepository
 products = Blueprint("products", __name__, url_prefix="/products")
 
 SORT_LABELS = {
-    "newest": "Cele mai noi",
-    "price_asc": "Preț crescător",
-    "price_desc": "Preț descrescător",
-    "name": "Nume (A-Z)",
+    "newest": "Newest",
+    "price_asc": "Price: low to high",
+    "price_desc": "Price: high to low",
+    "name": "Name (A-Z)",
 }
 
 
@@ -28,7 +28,7 @@ def index():
     if category_slug:
         category = CategoryRepository().get_by_slug(category_slug)
         if category is None:
-            raise NotFoundError("Categoria căutată nu există.")
+            raise NotFoundError("This category does not exist.")
 
     if search:
         log_activity("PRODUCT_SEARCH", search=search, category=category_slug or None)
@@ -49,7 +49,7 @@ def show(slug):
     repository = ProductRepository()
     product = repository.get_by_slug(slug)
     if product is None:
-        raise NotFoundError("Produsul căutat nu există.")
+        raise NotFoundError("This product does not exist.")
 
     log_activity("PRODUCT_VIEW", product_id=product.id)
 

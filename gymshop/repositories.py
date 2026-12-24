@@ -182,7 +182,7 @@ class OrderRepository(BaseRepository):
             product = line["product"]
             if product.stock < line["quantity"]:
                 db.session.rollback()
-                raise ValidationError({"stock": f"Stoc insuficient pentru produsul „{product.name}”."})
+                raise ValidationError({"stock": f"Not enough stock for '{product.name}'."})
 
             product.stock -= line["quantity"]
             order.items.append(OrderItem(product=product, quantity=line["quantity"], unit_price=product.price))

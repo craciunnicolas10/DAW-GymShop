@@ -15,7 +15,7 @@ GymShop is an online store for gym supplements: creatine, protein, pre-workout, 
   - products (add, edit, delete, image upload)
   - order statuses
   - the activity log
-- Activity log: user actions are written to `logs/activity.log`. You can read, filter and download it from **Admin → Jurnal activitate**.
+- Activity log: user actions are written to `logs/activity.log`. You can read, filter and download it from **Admin → Activity log**.
 - SEO:
   - title, description, canonical and Open Graph tags on every page
   - JSON-LD data for products
@@ -71,7 +71,7 @@ How a request flows: **URL → controller (Blueprint) → repository → model /
 
 ## Naming conventions
 
-The code and the comments are in English, following each language's official style guide:
+Everything is in English (code, comments, page texts, error messages and commits), following each language's official style guide:
 
 | Language | Convention | Examples |
 |----------|------------|----------|
@@ -114,7 +114,7 @@ Demo accounts:
 
 1. Create a free account at https://dashboard.stripe.com and stay in **Test mode**.
 2. Copy the secret key (`sk_test_...`) into `.env` as `STRIPE_SECRET_KEY`.
-3. At checkout, choose **Card online** and pay with test card `4242 4242 4242 4242`, any future date and any CVC.
+3. At checkout, choose **Online card** and pay with test card `4242 4242 4242 4242`, any future date and any CVC.
 
 If `STRIPE_SECRET_KEY` is empty, only cash on delivery is offered.
 
